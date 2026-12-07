@@ -9,6 +9,7 @@
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo-association.png') }}">
 </head>
 
 <body>
@@ -16,7 +17,7 @@
 
         <aside class="sidebar">
             <div class="brand">
-                <div class="brand-logo">D</div>
+                <div class="brand-logo"><img src="{{ url_for('static', filename='images/logo-association.png') }}" alt="Logo de l’association Dessine-moi un Photon"></div>
                 <div>
                     <h1>DMUP</h1>
                     <span>Gestion administrative</span>
