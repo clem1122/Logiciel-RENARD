@@ -9,7 +9,7 @@ from app.database import get_db, init_app as init_database
 from app.document_generation import (
     generer_pdf_devis,
     generer_pdf_facture,
-    generer_pdf_feuille_presence,
+    generer_pdf_attestation_conference,
 )
 
 app = Flask(__name__)
@@ -641,12 +641,12 @@ def telecharger_pdf_devis(devis_id):
     return send_file(chemin, as_attachment=True, download_name=f"{devis['numero']}.pdf")
 
 
-@app.route("/devis/<int:devis_id>/feuille-presence.pdf")
-def telecharger_feuille_presence(devis_id):
+@app.route("/devis/<int:devis_id>/attestation-conference.pdf")
+def telecharger_attestation_conference(devis_id):
     devis, lignes = charger_devis(devis_id)
-    chemin = Path(app.config["DOCUMENTS_DIR"]) / str(devis_id) / "feuille-presence.pdf"
+    chemin = Path(app.config["DOCUMENTS_DIR"]) / str(devis_id) / "attestation-conference.pdf"
     try:
-        generer_pdf_feuille_presence(devis, lignes, chemin)
+        generer_pdf_attestation_conference(devis, lignes, chemin)
     except Exception:
         app.logger.exception(
             "Échec de la génération de la feuille de présence du devis %s",
@@ -656,7 +656,7 @@ def telecharger_feuille_presence(devis_id):
     return send_file(
         chemin,
         as_attachment=True,
-        download_name=f"Feuille-de-presence-{devis['numero']}.pdf",
+        download_name=f"Attestation-de-conference-{devis['numero']}.pdf",
     )
 
 

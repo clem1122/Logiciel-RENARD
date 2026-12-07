@@ -8,7 +8,7 @@
     <div><span class="status-badge status-{{ devis.statut | lower | replace('é', 'e') }}">{{ devis.statut }}</span><h2>{{ devis.numero }}</h2><p>Émis le {{ devis.date_emission | date_fr }} · valable jusqu’au {{ devis.date_validite | date_fr }}</p></div>
     <div class="document-actions">
         <a class="button-primary button-link" href="{{ url_for('telecharger_pdf_devis', devis_id=devis.id) }}">Télécharger le PDF</a>
-        <a class="button-secondary button-link" href="{{ url_for('telecharger_feuille_presence', devis_id=devis.id) }}">Télécharger la feuille de présence</a>
+        <a class="button-secondary button-link" href="{{ url_for('telecharger_attestation_conference', devis_id=devis.id) }}">Télécharger l’attestation de conférence</a>
     </div>
 </div>
 

@@ -1,0 +1,118 @@
+@page {
+    size: A4;
+    margin: 15mm 18mm;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    color: #17243a;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 10pt;
+    line-height: 1.4;
+}
+
+.presence-page {
+    position: relative;
+    min-height: 267mm;
+    break-after: page;
+    page-break-after: always;
+}
+
+.presence-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+}
+
+.document-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 5mm;
+    padding-bottom: 4mm;
+    border-bottom: 1.2pt solid #17243a;
+}
+
+h1 {
+    max-width: 125mm;
+    margin: 0;
+    font-size: 23pt;
+    line-height: 1.15;
+}
+
+.document-number {
+    margin: 1mm 0 0;
+    padding: 2mm 3mm;
+    border-radius: 2mm;
+    background: #17243a;
+    color: #fff;
+    font-size: 10pt;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7mm 12mm;
+    margin-top: 9mm;
+}
+
+.details div {
+    min-height: 17mm;
+    padding-bottom: 2mm;
+    border-bottom: 0.7pt solid #cbd2dc;
+}
+
+.details span, .answer-field span, .speakers > span, .remarks span,
+.signatures span {
+    display: block;
+    margin-bottom: 2mm;
+    color: #59677a;
+    font-size: 8.5pt;
+    font-weight: 700;
+}
+
+.details strong { display: block; font-size: 11pt; }
+.details .write-line { height: 7mm; }
+.details .teacher { grid-column: 1 / -1; }
+
+.attendance { margin-top: 12mm; }
+
+.answer-field {
+    display: flex;
+    align-items: flex-end;
+    gap: 5mm;
+    margin-bottom: 9mm;
+}
+
+.answer-field span { margin: 0; font-size: 10pt; }
+.answer-field strong { flex: 1; height: 8mm; border-bottom: 0.8pt solid #17243a; }
+
+.speakers > span { margin-bottom: 1mm; font-size: 10pt; }
+.name-line { height: 9mm; border-bottom: 0.6pt solid #9da8b7; }
+
+.remarks { margin-top: 8mm; }
+.remarks span { font-size: 10pt; }
+.remarks::after {
+    display: block;
+    height: 32mm;
+    border-bottom: 0.8pt solid #17243a;
+    content: "";
+}
+
+.signatures {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 12mm;
+    margin-top: 10mm;
+    break-inside: avoid;
+}
+
+.signatures span { min-height: 7mm; }
+.signatures i {
+    display: block;
+    height: 11mm;
+    border-bottom: 0.7pt solid #17243a;
+}

@@ -118,14 +118,19 @@ def generer_pdf_facture(devis, facture, lignes, chemin_pdf):
     return _generer_pdf("facture.html", contexte, chemin_pdf)
 
 
-def generer_pdf_feuille_presence(devis, lignes, chemin_pdf):
+def generer_pdf_attestation_conference(devis, lignes, chemin_pdf):
     seances = []
+    durees = {60: "1 h", 90: "1 h 30", 120: "2 h"}
+    total_seances = sum(ligne["quantite"] for ligne in lignes)
     for ligne in lignes:
         for numero_seance in range(1, ligne["quantite"] + 1):
+            numero_page = len(seances) + 1
             seances.append({
                 "conference": ligne["conference_titre"],
-                "numero": numero_seance,
-                "total": ligne["quantite"],
+                "duree": durees[ligne["duree_minutes"]],
+                "numero": numero_page,
+                "total": total_seances,
+                "numero_document": f"{devis['numero']}-{numero_page:02d}",
             })
 
     contexte = {
@@ -134,5 +139,6 @@ def generer_pdf_feuille_presence(devis, lignes, chemin_pdf):
         "seances": seances,
     }
     return _generer_pdf(
-        "feuille_presence.html", contexte, chemin_pdf, "feuille_presence.css"
+        "attestation_conference.html", contexte, chemin_pdf,
+        "attestation_conference.css",
     )

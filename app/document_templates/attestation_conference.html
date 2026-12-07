@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Attestation de conférence</title>
+</head>
+<body>
+    {% for seance in seances %}
+    <main class="presence-page">
+        <header class="document-header">
+            <h1>Attestation de conférence</h1>
+            <p class="document-number">{{ seance.numero_document }}</p>
+        </header>
+
+        <section class="details">
+            <div><span>Établissement</span><strong>{{ etablissement }}</strong></div>
+            <div><span>Date</span><strong class="write-line"></strong></div>
+            <div><span>Conférence</span><strong>{{ seance.conference }}</strong></div>
+            <div><span>Durée de la conférence</span><strong>{{ seance.duree }}</strong></div>
+            <div class="teacher"><span>Enseignant</span><strong>{{ enseignant }}</strong></div>
+        </section>
+
+        <section class="attendance">
+            <div class="answer-field"><span>Nombre d’élèves présents</span><strong></strong></div>
+            <div class="speakers">
+                <span>Conférenciers présents (noms)</span>
+                <div class="name-line"></div>
+                <div class="name-line"></div>
+                <div class="name-line"></div>
+            </div>
+            <div class="remarks"><span>Remarques</span></div>
+        </section>
+
+        <footer class="signatures">
+            <div><span>Signature de l’enseignant</span><i></i></div>
+            <div><span>Signatures des conférenciers</span><i></i><i></i><i></i></div>
+        </footer>
+    </main>
+    {% endfor %}
+</body>
+</html>
