@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Factures - DMUP{% endblock %}
+{% block breadcrumb %}Factures{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">DOCUMENTS</span><h2>Factures</h2><p>Factures créées à partir des devis payés.</p></div>
+</div>
+<section class="list-card">
+    {% if factures %}
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead><tr><th>Facture</th><th>Date</th><th>Devis d’origine</th><th>Enseignant</th><th>Total</th></tr></thead>
+            <tbody>
+                {% for facture in factures %}
+                <tr>
+                    <td><a href="{{ url_for('detail_facture', facture_id=facture.id) }}">{{ facture.numero }}</a></td>
+                    <td>{{ facture.date_emission }}</td>
+                    <td><a href="{{ url_for('detail_devis', devis_id=facture.devis_id) }}">{{ facture.devis_numero }}</a></td>
+                    <td>{{ facture.enseignant_titre }} {{ facture.enseignant_prenom }} {{ facture.enseignant_nom }}</td>
+                    <td>{{ '%.2f' | format(facture.total_centimes / 100) | replace('.', ',') }} €</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><h4>Aucune facture</h4><p>Une facture sera créée lorsqu’un devis passera au statut Payé.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

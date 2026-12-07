@@ -33,13 +33,13 @@
                 </a>
 
                 <a href="{{ url_for('liste_devis') }}"
-                   class="nav-link {% if request.endpoint in ['liste_devis', 'nouveau_devis', 'detail_devis'] %}active{% endif %}">
+                   class="nav-link {% if request.endpoint in ['liste_devis', 'nouveau_devis', 'detail_devis', 'modifier_statut_devis', 'supprimer_devis', 'telecharger_pdf_devis', 'telecharger_source_devis'] %}active{% endif %}">
                     <span class="nav-icon">▤</span>
                     Devis
                 </a>
 
-                <a href="{{ url_for('section', section='factures') }}"
-                   class="nav-link {% if request.view_args and request.view_args.get('section') == 'factures' %}active{% endif %}">
+                <a href="{{ url_for('liste_factures') }}"
+                   class="nav-link {% if request.endpoint in ['liste_factures', 'detail_facture', 'telecharger_pdf_facture', 'telecharger_source_facture'] %}active{% endif %}">
                     <span class="nav-icon">▧</span>
                     Factures
                 </a>

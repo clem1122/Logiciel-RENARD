@@ -485,6 +485,44 @@ a {
     font-weight: 700;
 }
 
+.document-management {
+    margin-bottom: 20px;
+}
+
+.status-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.status-form label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-form select {
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--white);
+    color: var(--text);
+    font: inherit;
+}
+
+.button-danger {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border: 1px solid #e6c4c0;
+    border-radius: 7px;
+    background: #fff1f0;
+    color: #a3312a;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
 @media (max-width: 1000px) {
     .quote-line {
         grid-template-columns: repeat(2, minmax(0, 1fr));

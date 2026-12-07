@@ -18,6 +18,7 @@ latex_templates = Environment(
 )
 
 TARIFS_CONFERENCE = {60: 800, 90: 1000, 120: 1200}
+STATUTS_DEVIS = ("Brouillon", "Envoyé", "Accepté", "Refusé", "Expiré", "Annulé", "Payé")
 
 
 def ajouter_un_mois(jour):
@@ -43,7 +44,7 @@ def lire_configuration(db):
     return db.execute("SELECT * FROM configuration WHERE id = 1").fetchone()
 
 
-def source_devis(devis, lignes):
+def source_devis(devis, lignes, *, facture=False, numero=None):
     durees = {60: "1 h", 90: "1 h 30", 120: "2 h"}
     total = format_euros(devis["total_centimes"])
     lignes_tex = "\n".join(
@@ -57,10 +58,14 @@ def source_devis(devis, lignes):
         for ligne in lignes
     )
     variables = {
-        "type": "DEVIS",
-        "numero": echapper_latex(devis["numero"]),
+        "type_document": "FACTURE" if facture else "DEVIS",
+        "numero": echapper_latex(numero or devis["numero"]),
         "date_emission": echapper_latex(date.fromisoformat(devis["date_emission"]).strftime("%d/%m/%Y")),
-        "date_validite": echapper_latex(date.fromisoformat(devis["date_validite"]).strftime("%d/%m/%Y")),
+        "date_validite": (
+            echapper_latex(date.fromisoformat(devis["date_validite"]).strftime("%d/%m/%Y"))
+            if not facture else ""
+        ),
+        "afficher_paiement": not facture,
         "association_nom": echapper_latex(devis["association_nom"]),
         "association_siret": echapper_latex(devis["association_siret"]),
         "association_adresse": echapper_latex(devis["association_adresse"]),
@@ -79,14 +84,52 @@ def source_devis(devis, lignes):
     return latex_templates.get_template("devis_complet.tex.j2").render(**variables)
 
 
-def generer_sources_devis(devis, lignes):
-    repertoire = Path(app.config["DOCUMENTS_DIR"]) / str(devis["id"])
+def generer_source_document(devis, lignes, *, facture=False, numero=None):
+    devis_id = devis["devis_id"] if facture else devis["id"]
+    repertoire = Path(app.config["DOCUMENTS_DIR"]) / str(devis_id)
     repertoire.mkdir(parents=True, exist_ok=True)
-    contenu = source_devis(devis, lignes)
-    chemin = repertoire / "devis.tex"
+    contenu = source_devis(devis, lignes, facture=facture, numero=numero)
+    nom = "facture" if facture else "devis"
+    chemin = repertoire / f"{nom}.tex"
     if not chemin.exists() or chemin.read_text(encoding="utf-8") != contenu:
         chemin.write_text(contenu, encoding="utf-8")
     return repertoire, chemin
+
+
+def creer_facture(db, devis):
+    facture = db.execute("SELECT * FROM factures WHERE devis_id = ?", (devis["id"],)).fetchone()
+    if facture:
+        return facture
+    code_exercice = devis["numero"].split("-")[1]
+    sequence = db.execute(
+        "SELECT COUNT(*) + 1 FROM factures WHERE numero LIKE ?",
+        (f"F-{code_exercice}-%",),
+    ).fetchone()[0]
+    numero = f"F-{code_exercice}-{sequence:03d}"
+    curseur = db.execute(
+        "INSERT INTO factures (numero, date_emission, devis_id) VALUES (?, ?, ?)",
+        (numero, date.today().isoformat(), devis["id"]),
+    )
+    db.commit()
+    return db.execute("SELECT * FROM factures WHERE id = ?", (curseur.lastrowid,)).fetchone()
+
+
+def generer_pdf(repertoire, nom):
+    source_tex = repertoire / f"{nom}.tex"
+    pdf = repertoire / f"{nom}.pdf"
+    message = None
+    compilateur = shutil.which("pdflatex")
+    pdf_a_recompiler = not pdf.exists() or source_tex.stat().st_mtime > pdf.stat().st_mtime
+    if compilateur and pdf_a_recompiler:
+        resultat = subprocess.run(
+            [compilateur, "-interaction=nonstopmode", "-halt-on-error", source_tex.name],
+            cwd=repertoire, capture_output=True, text=True, timeout=120,
+        )
+        if resultat.returncode != 0 or not pdf.exists():
+            message = "La compilation LaTeX a échoué. Vérifiez le modèle et les paquets LaTeX installés."
+    elif not compilateur:
+        message = "Le fichier source est prêt. Installez pdflatex pour produire le PDF automatiquement."
+    return pdf, message
 
 
 @app.route("/")
@@ -382,7 +425,50 @@ def liste_devis():
         FROM devis ORDER BY id DESC
         """
     ).fetchall()
-    return render_template("devis.html", devis=rows)
+    return render_template("devis.html", devis=rows, statuts=STATUTS_DEVIS)
+
+
+@app.route("/devis/<int:devis_id>/statut", methods=["POST"])
+def modifier_statut_devis(devis_id):
+    db = get_db()
+    devis = db.execute("SELECT * FROM devis WHERE id = ?", (devis_id,)).fetchone()
+    if devis is None:
+        abort(404)
+    nouveau_statut = request.form.get("statut", "")
+    if nouveau_statut not in STATUTS_DEVIS:
+        abort(400)
+    facture = db.execute("SELECT id FROM factures WHERE devis_id = ?", (devis_id,)).fetchone()
+    if facture and nouveau_statut != "Payé":
+        abort(409, "Le statut d'un devis facturé ne peut plus être modifié.")
+    db.execute("BEGIN IMMEDIATE")
+    db.execute("UPDATE devis SET statut = ? WHERE id = ?", (nouveau_statut, devis_id))
+    if nouveau_statut == "Payé":
+        devis = db.execute("SELECT * FROM devis WHERE id = ?", (devis_id,)).fetchone()
+        facture = creer_facture(db, devis)
+        lignes = db.execute(
+            "SELECT * FROM lignes_devis WHERE devis_id = ? ORDER BY id", (devis_id,)
+        ).fetchall()
+        repertoire, _ = generer_source_document(
+            {**dict(devis), "devis_id": devis_id, "date_emission": facture["date_emission"]}, lignes,
+            facture=True, numero=facture["numero"],
+        )
+        generer_pdf(repertoire, "facture")
+    else:
+        db.commit()
+    return redirect(url_for("detail_devis", devis_id=devis_id))
+
+
+@app.route("/devis/<int:devis_id>/supprimer", methods=["POST"])
+def supprimer_devis(devis_id):
+    db = get_db()
+    if db.execute("SELECT 1 FROM devis WHERE id = ?", (devis_id,)).fetchone() is None:
+        abort(404)
+    if db.execute("SELECT 1 FROM factures WHERE devis_id = ?", (devis_id,)).fetchone():
+        abort(409, "Un devis facturé ne peut pas être supprimé.")
+    db.execute("DELETE FROM devis WHERE id = ?", (devis_id,))
+    db.commit()
+    shutil.rmtree(Path(app.config["DOCUMENTS_DIR"]) / str(devis_id), ignore_errors=True)
+    return redirect(url_for("liste_devis"))
 
 
 @app.route("/devis/nouveau", methods=["GET", "POST"])
@@ -536,25 +622,13 @@ def charger_devis(devis_id):
 @app.route("/devis/<int:devis_id>")
 def detail_devis(devis_id):
     devis, lignes = charger_devis(devis_id)
-    repertoire, _ = generer_sources_devis(devis, lignes)
-    pdf = repertoire / "devis.pdf"
-    message_pdf = None
-    compilateur = shutil.which("pdflatex")
-    source_tex = repertoire / "devis.tex"
-    pdf_a_recompiler = not pdf.exists() or source_tex.stat().st_mtime > pdf.stat().st_mtime
-    if compilateur and pdf_a_recompiler:
-        resultat = subprocess.run(
-            [compilateur, "-interaction=nonstopmode", "-halt-on-error", "devis.tex"],
-            cwd=repertoire, capture_output=True, text=True, timeout=120,
-        )
-        if resultat.returncode != 0 or not pdf.exists():
-            message_pdf = "La compilation LaTeX a échoué. Vérifiez le modèle et les paquets LaTeX installés."
-    elif not compilateur:
-        message_pdf = "Le fichier source est prêt. Installez pdflatex pour produire le PDF automatiquement."
+    repertoire, _ = generer_source_document(devis, lignes)
+    pdf, message_pdf = generer_pdf(repertoire, "devis")
+    facture = get_db().execute("SELECT * FROM factures WHERE devis_id = ?", (devis_id,)).fetchone()
     return render_template(
         "detail_devis.html", devis=devis, lignes=lignes,
         total=format_euros(devis["total_centimes"]), pdf_disponible=pdf.exists(),
-        message_pdf=message_pdf,
+        message_pdf=message_pdf, facture=facture, statuts=STATUTS_DEVIS,
     )
 
 
@@ -570,26 +644,71 @@ def telecharger_pdf_devis(devis_id):
 @app.route("/devis/<int:devis_id>/source")
 def telecharger_source_devis(devis_id):
     devis, lignes = charger_devis(devis_id)
-    _, chemin = generer_sources_devis(devis, lignes)
+    _, chemin = generer_source_document(devis, lignes)
     return send_file(
         chemin, mimetype="text/x-tex", as_attachment=True,
         download_name=f"{devis['numero']}.tex",
     )
 
 
-@app.route("/<section>")
-def section(section):
-    sections = {
-        "factures": "Factures"
-    }
+@app.route("/factures")
+def liste_factures():
+    factures = get_db().execute(
+        """
+        SELECT factures.id, factures.devis_id, factures.numero, factures.date_emission,
+               devis.numero AS devis_numero, devis.enseignant_titre,
+               devis.enseignant_prenom, devis.enseignant_nom, devis.total_centimes
+        FROM factures JOIN devis ON devis.id = factures.devis_id
+        ORDER BY factures.id DESC
+        """
+    ).fetchall()
+    return render_template("factures.html", factures=factures)
 
-    if section not in sections:
-        return "Page introuvable", 404
 
-    return render_template(
-        "section.html",
-        title=sections[section]
+def charger_facture(facture_id):
+    facture = get_db().execute(
+        """
+        SELECT factures.*, devis.numero AS devis_numero, devis.* FROM factures
+        JOIN devis ON devis.id = factures.devis_id WHERE factures.id = ?
+        """, (facture_id,),
+    ).fetchone()
+    if facture is None:
+        abort(404)
+    lignes = get_db().execute(
+        "SELECT * FROM lignes_devis WHERE devis_id = ? ORDER BY id",
+        (facture["devis_id"],),
+    ).fetchall()
+    return facture, lignes
+
+
+@app.route("/factures/<int:facture_id>")
+def detail_facture(facture_id):
+    facture, lignes = charger_facture(facture_id)
+    repertoire, _ = generer_source_document(
+        facture, lignes, facture=True, numero=facture["numero"]
     )
+    pdf, message_pdf = generer_pdf(repertoire, "facture")
+    return render_template(
+        "detail_facture.html", facture=facture, lignes=lignes,
+        total=format_euros(facture["total_centimes"]), pdf_disponible=pdf.exists(),
+        message_pdf=message_pdf,
+    )
+
+
+@app.route("/factures/<int:facture_id>/pdf")
+def telecharger_pdf_facture(facture_id):
+    facture, _ = charger_facture(facture_id)
+    chemin = Path(app.config["DOCUMENTS_DIR"]) / str(facture["devis_id"]) / "facture.pdf"
+    if not chemin.exists():
+        return redirect(url_for("detail_facture", facture_id=facture_id))
+    return send_file(chemin, as_attachment=True, download_name=f"{facture['numero']}.pdf")
+
+
+@app.route("/factures/<int:facture_id>/source")
+def telecharger_source_facture(facture_id):
+    facture, lignes = charger_facture(facture_id)
+    _, chemin = generer_source_document(facture, lignes, facture=True, numero=facture["numero"])
+    return send_file(chemin, mimetype="text/x-tex", as_attachment=True, download_name=f"{facture['numero']}.tex")
 
 
 if __name__ == "__main__":

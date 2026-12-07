@@ -104,7 +104,7 @@ def init_db():
             date_emission TEXT NOT NULL,
             date_validite TEXT NOT NULL,
             statut TEXT NOT NULL DEFAULT 'Brouillon'
-                CHECK (statut IN ('Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Expiré', 'Annulé')),
+                CHECK (statut IN ('Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Expiré', 'Annulé', 'Payé')),
             enseignant_id INTEGER,
             enseignant_titre TEXT NOT NULL,
             enseignant_prenom TEXT NOT NULL,
@@ -139,6 +139,42 @@ def init_db():
             db.execute(
                 f"ALTER TABLE devis ADD COLUMN {colonne} TEXT NOT NULL DEFAULT ''"
             )
+    colonnes_devis = {
+        ligne["name"] for ligne in db.execute("PRAGMA table_info(devis)")
+    }
+    db.commit()
+    schema_devis = db.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'devis'"
+    ).fetchone()["sql"]
+    if "'Payé'" not in schema_devis:
+        import re
+
+        schema_migre = re.sub(
+            r"CREATE TABLE\s+devis\s*\(",
+            "CREATE TABLE devis_migration (",
+            schema_devis,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+        schema_migre = re.sub(
+            r"CHECK\s*\(statut\s+IN\s*\(([^)]*)\)\)",
+            lambda match: f"CHECK (statut IN ({match.group(1)}, 'Payé'))",
+            schema_migre,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+        if schema_migre == schema_devis or "'Payé'" not in schema_migre:
+            raise RuntimeError("Impossible de migrer les statuts des devis.")
+        db.execute("PRAGMA foreign_keys = OFF")
+        db.execute(schema_migre)
+        noms_colonnes = ", ".join(colonnes_devis)
+        db.execute(
+            f"INSERT INTO devis_migration ({noms_colonnes}) SELECT {noms_colonnes} FROM devis"
+        )
+        db.execute("DROP TABLE devis")
+        db.execute("ALTER TABLE devis_migration RENAME TO devis")
+        db.commit()
+        db.execute("PRAGMA foreign_keys = ON")
     db.execute(
         """
         CREATE TABLE IF NOT EXISTS lignes_devis (
@@ -153,6 +189,18 @@ def init_db():
             total_centimes INTEGER NOT NULL CHECK (total_centimes >= 0),
             FOREIGN KEY (devis_id) REFERENCES devis (id) ON DELETE CASCADE,
             FOREIGN KEY (conference_id) REFERENCES conferences (id) ON DELETE SET NULL
+        )
+        """
+    )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS factures (
+            id INTEGER PRIMARY KEY,
+            numero TEXT NOT NULL UNIQUE,
+            date_emission TEXT NOT NULL,
+            devis_id INTEGER NOT NULL UNIQUE,
+            cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (devis_id) REFERENCES devis (id) ON DELETE RESTRICT
         )
         """
     )

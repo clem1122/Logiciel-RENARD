@@ -12,6 +12,24 @@
     </div>
 </div>
 
+<section class="list-card document-management">
+    <div class="section-heading"><h3>Gestion du devis</h3></div>
+    {% if facture %}
+        <p>Ce devis a été payé. La facture <a class="action-link" href="{{ url_for('detail_facture', facture_id=facture.id) }}">{{ facture.numero }}</a> a été créée.</p>
+    {% else %}
+        <form class="status-form" method="post" action="{{ url_for('modifier_statut_devis', devis_id=devis.id) }}">
+            <label for="statut">Statut</label>
+            <select id="statut" name="statut">
+                {% for statut in statuts %}<option value="{{ statut }}" {% if statut == devis.statut %}selected{% endif %}>{{ statut }}</option>{% endfor %}
+            </select>
+            <button class="button-secondary" type="submit">Enregistrer</button>
+        </form>
+        <form method="post" action="{{ url_for('supprimer_devis', devis_id=devis.id) }}" onsubmit="return confirm('Supprimer définitivement ce devis ?');">
+            <button class="button-danger" type="submit">Supprimer le devis</button>
+        </form>
+    {% endif %}
+</section>
+
 {% if message_pdf %}<p class="form-hint">{{ message_pdf }}</p>{% endif %}
 
 <section class="list-card">
