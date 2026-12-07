@@ -549,10 +549,17 @@ def nouveau_devis():
 
         if erreur is None:
             db.execute("BEGIN IMMEDIATE")
-            sequence = db.execute(
-                "SELECT COUNT(*) + 1 FROM devis WHERE numero LIKE ?",
-                (f"D-{configuration['exercice_code']}-%",),
-            ).fetchone()[0]
+            prefixe_numero = f"D-{configuration['exercice_code']}-"
+            numeros_existants = db.execute(
+                "SELECT numero FROM devis WHERE numero LIKE ?",
+                (f"{prefixe_numero}%",),
+            ).fetchall()
+            sequence = 1
+            for ligne_numero in numeros_existants:
+                numero_existant = ligne_numero["numero"]
+                suffixe = numero_existant[len(prefixe_numero):]
+                if numero_existant.startswith(prefixe_numero) and suffixe.isdigit():
+                    sequence = max(sequence, int(suffixe) + 1)
             numero = f"D-{configuration['exercice_code']}-{sequence:03d}"
             total_centimes = sum(ligne["total_centimes"] for ligne in lignes)
             colonnes = (
