@@ -127,6 +127,18 @@ def init_db():
         )
         """
     )
+    colonnes_devis = {
+        ligne["name"] for ligne in db.execute("PRAGMA table_info(devis)")
+    }
+    for colonne in (
+        "association_nom", "association_siret", "association_adresse",
+        "association_email", "association_site_web", "association_iban",
+        "association_bic", "association_conditions_paiement",
+    ):
+        if colonne not in colonnes_devis:
+            db.execute(
+                f"ALTER TABLE devis ADD COLUMN {colonne} TEXT NOT NULL DEFAULT ''"
+            )
     db.execute(
         """
         CREATE TABLE IF NOT EXISTS lignes_devis (
