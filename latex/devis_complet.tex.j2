@@ -1,0 +1,88 @@
+\documentclass{article}
+\usepackage{graphicx}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{geometry}
+\usepackage{titling}
+\usepackage{tgadventor}
+\usepackage[french]{babel}
+\usepackage[most]{tcolorbox}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[T1]{fontenc}
+
+\renewcommand*\familydefault{\sfdefault}
+\geometry{top=10mm, left=20mm, right=20mm, bottom=10mm}
+\definecolor{beige}{rgb}{0.97, 0.97, 0.95}
+\pretitle{\noindent\fontsize{70pt}{72pt}\selectfont}
+\posttitle{}
+\predate{\begin{tcolorbox}[colframe=black, arc=5mm, width=65mm]\Large}
+\postdate{\end{tcolorbox}}
+\pagenumbering{gobble}
+
+\title{DEVIS}
+\date{ {{ numero }} }
+\begin{document}
+
+\pagecolor{beige}
+\maketitle
+\hrule height 1.5pt
+\vspace{0.6cm}
+\noindent\textbf{Date d’émission :} {{ date_emission }}
+\hfill\textbf{Valable jusqu’au :} {{ date_validite }}
+\vspace{0.8cm}
+\fontsize{13pt}{18pt}\selectfont
+\noindent
+\begin{minipage}{0.5\textwidth}
+    \raggedright
+    \textbf{ {{ association_nom }} } \\ [5pt]
+    SIRET : {{ association_siret }} \\
+    {{ association_email }} \\
+    {{ association_site_web }} \\
+    {{ association_adresse }}
+\end{minipage}
+\hfill
+\begin{minipage}{0.5\textwidth}
+    \raggedleft
+    \textbf{À L’ATTENTION DE} \\ [5pt]
+    {{ enseignant }} \\
+    {{ etablissement }} \\
+    {{ adresse }} \\
+    {{ postal }}
+\end{minipage}
+
+\vspace{1cm}
+
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}m{5cm}}
+\renewcommand{\arraystretch}{1.8}
+\noindent
+\begin{tabularx}{\linewidth}{|C|Y|Y|Y|Y|}
+    \hline \rowcolor{black}
+    \textcolor{white}{DESCRIPTION} & \textcolor{white}{PRIX / ÉLÈVE} &
+    \textcolor{white}{ÉLÈVES} & \textcolor{white}{QUANTITÉ} &
+    \textcolor{white}{TOTAL} \\ \hline
+    {{ lignes }}
+\end{tabularx}
+
+\vspace{0.8cm}
+\hspace{0.60\linewidth} \textbf{TOTAL TTC : \hspace{10pt} {{ total }}}
+
+\vspace{1.5cm}
+\noindent
+\begin{minipage}[t]{0.6\textwidth}
+    \textbf{Paiement à l’ordre de {{ association_nom }}} \\ [5pt]
+    IBAN : {{ association_iban }} \\
+    BIC : {{ association_bic }}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.4\textwidth}
+    \raggedleft
+    \textbf{Conditions de paiement} \\ [5pt]
+    {{ conditions_paiement }}
+\end{minipage}
+\vspace{5pt}
+\hrule
+\vspace{5pt}
+\centering MERCI DE VOTRE CONFIANCE
+
+\end{document}

@@ -4,15 +4,18 @@ from datetime import date
 from pathlib import Path
 import shutil
 import subprocess
-from io import BytesIO
-from zipfile import ZIP_DEFLATED, ZipFile
 
 from flask import Flask, abort, redirect, render_template, request, send_file, url_for
+from jinja2 import Environment, FileSystemLoader
 from app.database import get_db, init_app as init_database
 
 app = Flask(__name__)
 init_database(app)
 app.config.setdefault("DOCUMENTS_DIR", str(Path(app.root_path).parent / "data" / "devis"))
+latex_templates = Environment(
+    loader=FileSystemLoader(Path(app.root_path).parent / "latex"),
+    autoescape=False,
+)
 
 TARIFS_CONFERENCE = {60: 800, 90: 1000, 120: 1200}
 
@@ -73,20 +76,16 @@ def source_devis(devis, lignes):
         "total": echapper_latex(total),
         "lignes": lignes_tex,
     }
-    return render_template("variables.tex.j2", **variables)
+    return latex_templates.get_template("devis_complet.tex.j2").render(**variables)
 
 
 def generer_sources_devis(devis, lignes):
     repertoire = Path(app.config["DOCUMENTS_DIR"]) / str(devis["id"])
     repertoire.mkdir(parents=True, exist_ok=True)
     contenu = source_devis(devis, lignes)
-    chemin = repertoire / "main.tex"
-    (repertoire / "variables.tex").write_text(contenu, encoding="utf-8")
-    (repertoire / "main.tex").write_text(
-        render_template("devis_main.tex.j2"), encoding="utf-8"
-    )
-    commandes = render_template("devis_commands.tex.j2")
-    (repertoire / "commands.tex").write_text(commandes, encoding="utf-8")
+    chemin = repertoire / "devis.tex"
+    if not chemin.exists() or chemin.read_text(encoding="utf-8") != contenu:
+        chemin.write_text(contenu, encoding="utf-8")
     return repertoire, chemin
 
 
@@ -541,15 +540,14 @@ def detail_devis(devis_id):
     pdf = repertoire / "devis.pdf"
     message_pdf = None
     compilateur = shutil.which("pdflatex")
-    if compilateur and not pdf.exists():
+    source_tex = repertoire / "devis.tex"
+    pdf_a_recompiler = not pdf.exists() or source_tex.stat().st_mtime > pdf.stat().st_mtime
+    if compilateur and pdf_a_recompiler:
         resultat = subprocess.run(
-            [compilateur, "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
+            [compilateur, "-interaction=nonstopmode", "-halt-on-error", "devis.tex"],
             cwd=repertoire, capture_output=True, text=True, timeout=120,
         )
-        produit = repertoire / "main.pdf"
-        if resultat.returncode == 0 and produit.exists():
-            produit.replace(pdf)
-        else:
+        if resultat.returncode != 0 or not pdf.exists():
             message_pdf = "La compilation LaTeX a échoué. Vérifiez le modèle et les paquets LaTeX installés."
     elif not compilateur:
         message_pdf = "Le fichier source est prêt. Installez pdflatex pour produire le PDF automatiquement."
@@ -569,18 +567,13 @@ def telecharger_pdf_devis(devis_id):
     return send_file(chemin, as_attachment=True, download_name=f"{devis['numero']}.pdf")
 
 
-@app.route("/devis/<int:devis_id>/sources")
-def telecharger_sources_devis(devis_id):
+@app.route("/devis/<int:devis_id>/source")
+def telecharger_source_devis(devis_id):
     devis, lignes = charger_devis(devis_id)
-    repertoire, _ = generer_sources_devis(devis, lignes)
-    archive = BytesIO()
-    with ZipFile(archive, "w", ZIP_DEFLATED) as zip_file:
-        for nom in ("main.tex", "variables.tex", "commands.tex"):
-            zip_file.write(repertoire / nom, arcname=nom)
-    archive.seek(0)
+    _, chemin = generer_sources_devis(devis, lignes)
     return send_file(
-        archive, mimetype="application/zip", as_attachment=True,
-        download_name=f"{devis['numero']}_sources_latex.zip",
+        chemin, mimetype="text/x-tex", as_attachment=True,
+        download_name=f"{devis['numero']}.tex",
     )
 
 
