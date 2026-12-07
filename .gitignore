@@ -1,0 +1,85 @@
+
+# ==============================
+# Python
+# ==============================
+
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+ENV/
+
+# ==============================
+# Flask
+# ==============================
+
+instance/
+.webassets-cache/
+
+# ==============================
+# SQLite et données locales
+# ==============================
+
+*.sqlite
+*.sqlite3
+*.db
+
+# Données et documents générés
+/data/*
+!/data/.gitkeep
+
+# ==============================
+# LaTeX
+# ==============================
+
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# ==============================
+# Variables d'environnement
+# ==============================
+
+.env
+.env.*
+!.env.example
+
+# ==============================
+# VS Code
+# ==============================
+
+.vscode/*
+
+# ==============================
+# Windows
+# ==============================
+
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ==============================
+# Logs et fichiers temporaires
+# ==============================
+
+*.log
+*.tmp
+*.bak
+*.swp
+*.swo
