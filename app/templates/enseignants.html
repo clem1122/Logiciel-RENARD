@@ -14,7 +14,7 @@
 
 <div class="establishments-layout">
     <section class="form-card">
-        <h3>Ajouter un enseignant</h3>
+        <h3>{% if mode == 'modifier' %}Modifier l’enseignant{% else %}Ajouter un enseignant{% endif %}</h3>
         <p class="card-description">Tous les champs sont obligatoires.</p>
 
         {% if error %}
@@ -22,7 +22,7 @@
         {% endif %}
 
         {% if etablissements %}
-            <form method="post" action="{{ url_for('enseignants') }}">
+            <form method="post" action="{{ form_action }}">
                 <label for="titre">Titre</label>
                 <select id="titre" name="titre" required>
                     <option value="M." {% if form_values.titre == 'M.' %}selected{% endif %}>M.</option>
@@ -37,6 +37,14 @@
                 <input id="nom" name="nom" type="text" required maxlength="120"
                        value="{{ form_values.nom }}">
 
+                <label for="email">E-mail (facultatif)</label>
+                <input id="email" name="email" type="email" maxlength="200"
+                       value="{{ form_values.email }}">
+
+                <label for="telephone">Téléphone (facultatif)</label>
+                <input id="telephone" name="telephone" type="tel" maxlength="40"
+                       value="{{ form_values.telephone }}">
+
                 <label for="etablissement_id">Établissement</label>
                 <select id="etablissement_id" name="etablissement_id" required>
                     <option value="">Sélectionnez un établissement</option>
@@ -48,7 +56,7 @@
                     {% endfor %}
                 </select>
 
-                <button class="button-primary" type="submit">Enregistrer</button>
+                <button class="button-primary" type="submit">{% if mode == 'modifier' %}Enregistrer les modifications{% else %}Enregistrer{% endif %}</button>
             </form>
         {% else %}
             <p class="form-hint">Enregistrez d’abord un établissement pour pouvoir rattacher un enseignant.</p>
@@ -70,16 +78,22 @@
                     <thead>
                         <tr>
                             <th>Enseignant</th>
+                            <th>E-mail</th>
+                            <th>Téléphone</th>
                             <th>Établissement</th>
                             <th>Ville</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for enseignant in enseignants %}
                             <tr>
                                 <td>{{ enseignant.titre }} {{ enseignant.prenom }} {{ enseignant.nom }}</td>
+                                <td>{{ enseignant.email or "—" }}</td>
+                                <td>{{ enseignant.telephone or "—" }}</td>
                                 <td>{{ enseignant.etablissement }}</td>
                                 <td>{{ enseignant.ville }}</td>
+                                <td><a class="action-link" href="{{ url_for('modifier_enseignant', enseignant_id=enseignant.id) }}">Modifier</a></td>
                             </tr>
                         {% endfor %}
                     </tbody>

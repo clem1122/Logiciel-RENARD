@@ -55,6 +55,8 @@ def init_db():
             titre TEXT NOT NULL CHECK (titre IN ('M.', 'Mme')),
             prenom TEXT NOT NULL,
             nom TEXT NOT NULL,
+            email TEXT,
+            telephone TEXT,
             etablissement_id INTEGER NOT NULL,
             FOREIGN KEY (etablissement_id)
                 REFERENCES etablissements (id)
@@ -63,6 +65,13 @@ def init_db():
         )
         """
     )
+    colonnes_enseignants = {
+        ligne["name"] for ligne in db.execute("PRAGMA table_info(enseignants)")
+    }
+    if "email" not in colonnes_enseignants:
+        db.execute("ALTER TABLE enseignants ADD COLUMN email TEXT")
+    if "telephone" not in colonnes_enseignants:
+        db.execute("ALTER TABLE enseignants ADD COLUMN telephone TEXT")
     db.execute(
         """
         CREATE TABLE IF NOT EXISTS configuration (

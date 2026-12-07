@@ -14,20 +14,20 @@
 
 <div class="establishments-layout">
     <section class="form-card">
-        <h3>Ajouter une conférence</h3>
+        <h3>{% if mode == 'modifier' %}Modifier la conférence{% else %}Ajouter une conférence{% endif %}</h3>
         <p class="card-description">Tarifs communs : 8 € pour 1 h, 10 € pour 1 h 30 et 12 € pour 2 h.</p>
 
         {% if error %}
             <p class="form-error" role="alert">{{ error }}</p>
         {% endif %}
 
-        <form method="post" action="{{ url_for('conferences') }}">
+        <form method="post" action="{{ form_action }}">
             <label for="titre">Titre de la conférence</label>
             <input id="titre" name="titre" type="text" required maxlength="200"
                    value="{{ form_values.titre }}">
 
 
-            <button class="button-primary" type="submit">Enregistrer</button>
+            <button class="button-primary" type="submit">{% if mode == 'modifier' %}Enregistrer les modifications{% else %}Enregistrer{% endif %}</button>
         </form>
     </section>
 
@@ -46,6 +46,7 @@
                         <tr>
                             <th>Titre</th>
                             <th>Tarif selon la durée</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -53,6 +54,7 @@
                             <tr>
                                 <td>{{ conference.titre }}</td>
                                 <td>8 € / 1 h · 10 € / 1 h 30 · 12 € / 2 h</td>
+                                <td><a class="action-link" href="{{ url_for('modifier_conference', conference_id=conference.id) }}">Modifier</a></td>
                             </tr>
                         {% endfor %}
                     </tbody>

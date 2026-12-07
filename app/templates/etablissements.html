@@ -14,14 +14,14 @@
 
 <div class="establishments-layout">
     <section class="form-card">
-        <h3>Ajouter un établissement</h3>
+        <h3>{% if mode == 'modifier' %}Modifier l’établissement{% else %}Ajouter un établissement{% endif %}</h3>
         <p class="card-description">Tous les champs sont obligatoires.</p>
 
         {% if error %}
             <p class="form-error" role="alert">{{ error }}</p>
         {% endif %}
 
-        <form method="post" action="{{ url_for('etablissements') }}">
+        <form method="post" action="{{ form_action }}">
             <label for="nom">Nom de l’établissement</label>
             <input id="nom" name="nom" type="text" required maxlength="200"
                    value="{{ form_values.nom }}">
@@ -43,7 +43,7 @@
                 </div>
             </div>
 
-            <button class="button-primary" type="submit">Enregistrer</button>
+            <button class="button-primary" type="submit">{% if mode == 'modifier' %}Enregistrer les modifications{% else %}Enregistrer{% endif %}</button>
         </form>
     </section>
 
@@ -64,6 +64,7 @@
                             <th>Adresse</th>
                             <th>Code postal</th>
                             <th>Ville</th>
+                            <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -73,6 +74,7 @@
                                 <td>{{ etablissement.adresse }}</td>
                                 <td>{{ etablissement.code_postal }}</td>
                                 <td>{{ etablissement.ville }}</td>
+                                <td><a class="action-link" href="{{ url_for('modifier_etablissement', etablissement_id=etablissement.id) }}">Modifier</a></td>
                             </tr>
                         {% endfor %}
                     </tbody>

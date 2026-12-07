@@ -97,18 +97,46 @@ def index():
 
 @app.route("/etablissements", methods=["GET", "POST"])
 def etablissements():
-    error = None
-    form_values = {"nom": "", "adresse": "", "code_postal": "", "ville": ""}
+    return gerer_etablissement()
 
+
+@app.route("/etablissements/<int:etablissement_id>/modifier", methods=["GET", "POST"])
+def modifier_etablissement(etablissement_id):
+    return gerer_etablissement(etablissement_id)
+
+
+def gerer_etablissement(etablissement_id=None):
+    db = get_db()
+    error = None
+    existant = None
+    if etablissement_id is not None:
+        existant = db.execute(
+            "SELECT * FROM etablissements WHERE id = ?", (etablissement_id,)
+        ).fetchone()
+        if existant is None:
+            abort(404)
+
+    form_values = {
+        field: existant[field] if existant else ""
+        for field in ("nom", "adresse", "code_postal", "ville")
+    }
     if request.method == "POST":
-        form_values = {
-            field: request.form.get(field, "").strip()
-            for field in form_values
-        }
+        form_values = {field: request.form.get(field, "").strip() for field in form_values}
         if not all(form_values.values()):
             error = "Merci de renseigner tous les champs."
+        elif existant:
+            db.execute(
+                """
+                UPDATE etablissements
+                SET nom = :nom, adresse = :adresse,
+                    code_postal = :code_postal, ville = :ville
+                WHERE id = :id
+                """,
+                {**form_values, "id": etablissement_id},
+            )
+            db.commit()
+            return redirect(url_for("etablissements"))
         else:
-            db = get_db()
             db.execute(
                 """
                 INSERT INTO etablissements (nom, adresse, code_postal, ville)
@@ -119,7 +147,7 @@ def etablissements():
             db.commit()
             return redirect(url_for("etablissements"))
 
-    rows = get_db().execute(
+    rows = db.execute(
         """
         SELECT id, nom, adresse, code_postal, ville
         FROM etablissements
@@ -131,13 +159,33 @@ def etablissements():
         etablissements=rows,
         error=error,
         form_values=form_values,
+        mode="modifier" if existant else "ajouter",
+        form_action=(url_for("modifier_etablissement", etablissement_id=etablissement_id)
+                     if existant else url_for("etablissements")),
     )
 
 
 @app.route("/conferences", methods=["GET", "POST"])
 def conferences():
+    return gerer_conference()
+
+
+@app.route("/conferences/<int:conference_id>/modifier", methods=["GET", "POST"])
+def modifier_conference(conference_id):
+    return gerer_conference(conference_id)
+
+
+def gerer_conference(conference_id=None):
+    db = get_db()
     error = None
-    form_values = {"titre": ""}
+    existante = None
+    if conference_id is not None:
+        existante = db.execute(
+            "SELECT * FROM conferences WHERE id = ?", (conference_id,)
+        ).fetchone()
+        if existante is None:
+            abort(404)
+    form_values = {"titre": existante["titre"] if existante else ""}
 
     if request.method == "POST":
         form_values = {
@@ -145,8 +193,14 @@ def conferences():
         }
         if not form_values["titre"]:
             error = "Le titre de la conférence est obligatoire."
+        elif existante:
+            db.execute(
+                "UPDATE conferences SET titre = ? WHERE id = ?",
+                (form_values["titre"], conference_id),
+            )
+            db.commit()
+            return redirect(url_for("conferences"))
         else:
-            db = get_db()
             db.execute(
                 """
                 INSERT INTO conferences (titre, tarif_horaire_centimes)
@@ -169,20 +223,48 @@ def conferences():
         conferences=rows,
         error=error,
         form_values=form_values,
+        mode="modifier" if existante else "ajouter",
+        form_action=(url_for("modifier_conference", conference_id=conference_id)
+                     if existante else url_for("conferences")),
     )
 
 
 @app.route("/enseignants", methods=["GET", "POST"])
 def enseignants():
+    return gerer_enseignant()
+
+
+@app.route("/enseignants/<int:enseignant_id>/modifier", methods=["GET", "POST"])
+def modifier_enseignant(enseignant_id):
+    return gerer_enseignant(enseignant_id)
+
+
+def gerer_enseignant(enseignant_id=None):
     error = None
-    form_values = {"titre": "M.", "prenom": "", "nom": "", "etablissement_id": ""}
     db = get_db()
+    existant = None
+    if enseignant_id is not None:
+        existant = db.execute(
+            "SELECT * FROM enseignants WHERE id = ?", (enseignant_id,)
+        ).fetchone()
+        if existant is None:
+            abort(404)
+    form_values = {
+        "titre": existant["titre"] if existant else "M.",
+        "prenom": existant["prenom"] if existant else "",
+        "nom": existant["nom"] if existant else "",
+        "email": (existant["email"] or "") if existant else "",
+        "telephone": (existant["telephone"] or "") if existant else "",
+        "etablissement_id": str(existant["etablissement_id"]) if existant else "",
+    }
 
     if request.method == "POST":
         form_values = {
             "titre": request.form.get("titre", "").strip(),
             "prenom": request.form.get("prenom", "").strip(),
             "nom": request.form.get("nom", "").strip(),
+            "email": request.form.get("email", "").strip(),
+            "telephone": request.form.get("telephone", "").strip(),
             "etablissement_id": request.form.get("etablissement_id", "").strip(),
         }
         establishment = None
@@ -200,13 +282,27 @@ def enseignants():
             error = "Le prénom et le nom sont obligatoires."
         elif establishment is None:
             error = "Choisissez un établissement enregistré."
+        elif existant:
+            db.execute(
+                """
+                UPDATE enseignants
+                SET titre = ?, prenom = ?, nom = ?, email = ?, telephone = ?, etablissement_id = ?
+                WHERE id = ?
+                """,
+                (form_values["titre"], form_values["prenom"], form_values["nom"],
+                 form_values["email"] or None, form_values["telephone"] or None,
+                 establishment_id, enseignant_id),
+            )
+            db.commit()
+            return redirect(url_for("enseignants"))
         else:
             db.execute(
                 """
-                INSERT INTO enseignants (titre, prenom, nom, etablissement_id)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO enseignants (titre, prenom, nom, email, telephone, etablissement_id)
+                VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                (form_values["titre"], form_values["prenom"], form_values["nom"], establishment_id),
+                (form_values["titre"], form_values["prenom"], form_values["nom"],
+                 form_values["email"] or None, form_values["telephone"] or None, establishment_id),
             )
             db.commit()
             return redirect(url_for("enseignants"))
@@ -217,7 +313,8 @@ def enseignants():
     rows = db.execute(
         """
         SELECT enseignants.id, enseignants.titre, enseignants.prenom,
-               enseignants.nom, etablissements.nom AS etablissement,
+               enseignants.nom, enseignants.email, enseignants.telephone,
+               etablissements.nom AS etablissement,
                etablissements.ville
         FROM enseignants
         JOIN etablissements ON etablissements.id = enseignants.etablissement_id
@@ -230,6 +327,9 @@ def enseignants():
         etablissements=etablissements,
         error=error,
         form_values=form_values,
+        mode="modifier" if existant else "ajouter",
+        form_action=(url_for("modifier_enseignant", enseignant_id=enseignant_id)
+                     if existant else url_for("enseignants")),
     )
 
 

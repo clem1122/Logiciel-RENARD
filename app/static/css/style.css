@@ -521,6 +521,16 @@ a {
     font-weight: 600;
 }
 
+.action-link {
+    color: var(--primary);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.action-link:hover {
+    text-decoration: underline;
+}
+
 .list-card .empty-state {
     padding: 28px 16px;
 }
