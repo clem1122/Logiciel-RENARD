@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Enseignants - DMUP{% endblock %}
+{% block breadcrumb %}Enseignants{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">GESTION</span>
+        <h2>Enseignants</h2>
+        <p>Les enseignants et leur établissement de rattachement.</p>
+    </div>
+</div>
+
+<div class="establishments-layout">
+    <section class="form-card">
+        <h3>Ajouter un enseignant</h3>
+        <p class="card-description">Tous les champs sont obligatoires.</p>
+
+        {% if error %}
+            <p class="form-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        {% if etablissements %}
+            <form method="post" action="{{ url_for('enseignants') }}">
+                <label for="titre">Titre</label>
+                <select id="titre" name="titre" required>
+                    <option value="M." {% if form_values.titre == 'M.' %}selected{% endif %}>M.</option>
+                    <option value="Mme" {% if form_values.titre == 'Mme' %}selected{% endif %}>Mme</option>
+                </select>
+
+                <label for="prenom">Prénom</label>
+                <input id="prenom" name="prenom" type="text" required maxlength="120"
+                       value="{{ form_values.prenom }}">
+
+                <label for="nom">Nom</label>
+                <input id="nom" name="nom" type="text" required maxlength="120"
+                       value="{{ form_values.nom }}">
+
+                <label for="etablissement_id">Établissement</label>
+                <select id="etablissement_id" name="etablissement_id" required>
+                    <option value="">Sélectionnez un établissement</option>
+                    {% for etablissement in etablissements %}
+                        <option value="{{ etablissement.id }}"
+                                {% if form_values.etablissement_id == etablissement.id|string %}selected{% endif %}>
+                            {{ etablissement.nom }} — {{ etablissement.ville }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button class="button-primary" type="submit">Enregistrer</button>
+            </form>
+        {% else %}
+            <p class="form-hint">Enregistrez d’abord un établissement pour pouvoir rattacher un enseignant.</p>
+            <a class="button-primary button-link" href="{{ url_for('etablissements') }}">Ajouter un établissement</a>
+        {% endif %}
+    </section>
+
+    <section class="list-card">
+        <div class="section-heading">
+            <div>
+                <h3>Enseignants enregistrés</h3>
+                <p>{{ enseignants | length }} enseignant(s)</p>
+            </div>
+        </div>
+
+        {% if enseignants %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Enseignant</th>
+                            <th>Établissement</th>
+                            <th>Ville</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for enseignant in enseignants %}
+                            <tr>
+                                <td>{{ enseignant.titre }} {{ enseignant.prenom }} {{ enseignant.nom }}</td>
+                                <td>{{ enseignant.etablissement }}</td>
+                                <td>{{ enseignant.ville }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h4>Aucun enseignant enregistré</h4>
+                <p>Ajoutez le premier enseignant avec le formulaire.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

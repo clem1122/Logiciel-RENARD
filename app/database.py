@@ -40,10 +40,21 @@ def init_db():
     )
     db.execute(
         """
-        CREATE TABLE IF NOT EXISTS clients (
+        CREATE TABLE IF NOT EXISTS conferences (
             id INTEGER PRIMARY KEY,
+            titre TEXT NOT NULL,
+            tarif_horaire_centimes INTEGER NOT NULL
+                CHECK (tarif_horaire_centimes >= 0)
+        )
+        """
+    )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS enseignants (
+            id INTEGER PRIMARY KEY,
+            titre TEXT NOT NULL CHECK (titre IN ('M.', 'Mme')),
+            prenom TEXT NOT NULL,
             nom TEXT NOT NULL,
-            contact TEXT,
             etablissement_id INTEGER NOT NULL,
             FOREIGN KEY (etablissement_id)
                 REFERENCES etablissements (id)

@@ -359,7 +359,8 @@ a {
     font-weight: 600;
 }
 
-.form-card input {
+.form-card input,
+.form-card select {
     width: 100%;
     min-height: 42px;
     padding: 9px 11px;
@@ -394,6 +395,16 @@ a {
 
 .button-primary:hover {
     background: var(--sidebar);
+}
+
+.button-link {
+    display: inline-block;
+}
+
+.form-hint {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
 }
 
 .form-error {

@@ -46,10 +46,10 @@
 
                 <span class="nav-label">GESTION</span>
 
-                <a href="{{ url_for('section', section='clients') }}"
-                   class="nav-link {% if request.view_args and request.view_args.get('section') == 'clients' %}active{% endif %}">
+                <a href="{{ url_for('enseignants') }}"
+                   class="nav-link {% if request.endpoint == 'enseignants' %}active{% endif %}">
                     <span class="nav-icon">♙</span>
-                    Clients
+                    Enseignants
                 </a>
 
                 <a href="{{ url_for('etablissements') }}"
@@ -58,10 +58,10 @@
                     Établissements
                 </a>
 
-                <a href="{{ url_for('section', section='prestations') }}"
-                   class="nav-link {% if request.view_args and request.view_args.get('section') == 'prestations' %}active{% endif %}">
+                <a href="{{ url_for('conferences') }}"
+                   class="nav-link {% if request.endpoint == 'conferences' %}active{% endif %}">
                     <span class="nav-icon">◇</span>
-                    Prestations
+                    Conférences
                 </a>
             </nav>
 
