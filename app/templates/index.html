@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord - DMUP{% endblock %}
+{% block breadcrumb %}Tableau de bord{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">VUE D'ENSEMBLE</span>
+        <h2>Tableau de bord</h2>
+        <p>Bienvenue dans votre espace de gestion.</p>
+    </div>
+</div>
+
+<section class="stats-grid">
+
+    <article class="stat-card">
+        <span class="stat-label">Devis en attente</span>
+        <strong class="stat-value">—</strong>
+        <span class="stat-description">Devis envoyés</span>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-label">Devis acceptés</span>
+        <strong class="stat-value">—</strong>
+        <span class="stat-description">En attente de réalisation</span>
+    </article>
+
+    <article class="stat-card">
+        <span class="stat-label">Factures émises</span>
+        <strong class="stat-value">—</strong>
+        <span class="stat-description">Sur l'exercice</span>
+    </article>
+
+    <article class="stat-card highlight">
+        <span class="stat-label">Montant facturé</span>
+        <strong class="stat-value">— €</strong>
+        <span class="stat-description">Sur l'exercice</span>
+    </article>
+
+</section>
+
+<section class="dashboard-section">
+    <div class="section-heading">
+        <div>
+            <h3>Activité récente</h3>
+            <p>Les derniers documents créés ou modifiés.</p>
+        </div>
+    </div>
+
+    <div class="empty-state">
+        <div class="empty-icon">▤</div>
+        <h4>Aucun document pour le moment</h4>
+        <p>Les devis et factures apparaîtront ici.</p>
+    </div>
+</section>
+
+{% endblock %}

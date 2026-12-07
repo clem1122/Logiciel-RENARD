@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}DMUP - Gestion{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">D</div>
+                <div>
+                    <h1>DMUP</h1>
+                    <span>Gestion administrative</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <span class="nav-label">MENU PRINCIPAL</span>
+
+                <a href="{{ url_for('index') }}"
+                   class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                    <span class="nav-icon">⌂</span>
+                    Tableau de bord
+                </a>
+
+                <a href="{{ url_for('section', section='devis') }}"
+                   class="nav-link {% if request.view_args and request.view_args.get('section') == 'devis' %}active{% endif %}">
+                    <span class="nav-icon">▤</span>
+                    Devis
+                </a>
+
+                <a href="{{ url_for('section', section='factures') }}"
+                   class="nav-link {% if request.view_args and request.view_args.get('section') == 'factures' %}active{% endif %}">
+                    <span class="nav-icon">▧</span>
+                    Factures
+                </a>
+
+                <span class="nav-label">GESTION</span>
+
+                <a href="{{ url_for('section', section='clients') }}"
+                   class="nav-link {% if request.view_args and request.view_args.get('section') == 'clients' %}active{% endif %}">
+                    <span class="nav-icon">♙</span>
+                    Clients
+                </a>
+
+                <a href="{{ url_for('section', section='prestations') }}"
+                   class="nav-link {% if request.view_args and request.view_args.get('section') == 'prestations' %}active{% endif %}">
+                    <span class="nav-icon">◇</span>
+                    Prestations
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                Dessine-moi un Photon
+                <span>Application interne</span>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <span class="breadcrumb">DMUP / {% block breadcrumb %}Accueil{% endblock %}</span>
+                </div>
+                <div class="topbar-label">Gestion administrative</div>
+            </header>
+
+            <div class="page-content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+    </div>
+</body>
+</html>
