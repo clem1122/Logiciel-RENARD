@@ -33,7 +33,7 @@
                 </a>
 
                 <a href="{{ url_for('liste_devis') }}"
-                   class="nav-link {% if request.endpoint in {'liste_devis', 'nouveau_devis', 'detail_devis'} %}active{% endif %}">
+                   class="nav-link {% if request.endpoint in ['liste_devis', 'nouveau_devis', 'detail_devis'] %}active{% endif %}">
                     <span class="nav-icon">▤</span>
                     Devis
                 </a>
