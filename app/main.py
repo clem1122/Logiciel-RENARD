@@ -6,7 +6,11 @@ import shutil
 
 from flask import Flask, abort, redirect, render_template, request, send_file, url_for
 from app.database import get_db, init_app as init_database
-from app.document_generation import generer_pdf_devis, generer_pdf_facture
+from app.document_generation import (
+    generer_pdf_devis,
+    generer_pdf_facture,
+    generer_pdf_feuille_presence,
+)
 
 app = Flask(__name__)
 init_database(app)
@@ -635,6 +639,25 @@ def telecharger_pdf_devis(devis_id):
         app.logger.exception("Échec de la génération du PDF du devis %s", devis["numero"])
         abort(503, "La génération du PDF est indisponible.")
     return send_file(chemin, as_attachment=True, download_name=f"{devis['numero']}.pdf")
+
+
+@app.route("/devis/<int:devis_id>/feuille-presence.pdf")
+def telecharger_feuille_presence(devis_id):
+    devis, lignes = charger_devis(devis_id)
+    chemin = Path(app.config["DOCUMENTS_DIR"]) / str(devis_id) / "feuille-presence.pdf"
+    try:
+        generer_pdf_feuille_presence(devis, lignes, chemin)
+    except Exception:
+        app.logger.exception(
+            "Échec de la génération de la feuille de présence du devis %s",
+            devis["numero"],
+        )
+        abort(503, "La génération de la feuille de présence est indisponible.")
+    return send_file(
+        chemin,
+        as_attachment=True,
+        download_name=f"Feuille-de-presence-{devis['numero']}.pdf",
+    )
 
 
 @app.route("/factures")

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Feuille de présence</title>
+</head>
+<body>
+    {% for seance in seances %}
+    <main class="presence-page">
+        <h1>Feuille de présence</h1>
+        <p class="session">Séance {{ seance.numero }} sur {{ seance.total }}</p>
+
+        <section class="details">
+            <div><span>Établissement</span><strong>{{ etablissement }}</strong></div>
+            <div><span>Date</span><strong class="write-line"></strong></div>
+            <div><span>Conférence</span><strong>{{ seance.conference }}</strong></div>
+            <div><span>Enseignant</span><strong>{{ enseignant }}</strong></div>
+        </section>
+
+        <section class="attendance">
+            <div class="answer-field"><span>Nombre d’élèves présents</span><strong></strong></div>
+            <div class="answer-field"><span>Nombre de conférenciers présents</span><strong></strong></div>
+            <div class="remarks"><span>Remarques</span></div>
+        </section>
+    </main>
+    {% endfor %}
+</body>
+</html>

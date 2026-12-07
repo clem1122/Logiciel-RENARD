@@ -41,7 +41,7 @@ def preparer_lignes(lignes):
     ]
 
 
-def _generer_pdf(nom_template, contexte, chemin_pdf):
+def _generer_pdf(nom_template, contexte, chemin_pdf, nom_style="documents.css"):
     if os.name == "nt" and not os.environ.get("WEASYPRINT_DLL_DIRECTORIES"):
         racine_msys2 = Path(os.environ.get("MSYS2_ROOT", r"C:\msys64"))
         dossier_dll = racine_msys2 / "ucrt64" / "bin"
@@ -53,7 +53,7 @@ def _generer_pdf(nom_template, contexte, chemin_pdf):
     chemin_pdf = Path(chemin_pdf)
     chemin_pdf.parent.mkdir(parents=True, exist_ok=True)
     html = templates.get_template(nom_template).render(**contexte)
-    feuille_style = CSS(filename=str(TEMPLATE_DIRECTORY / "documents.css"))
+    feuille_style = CSS(filename=str(TEMPLATE_DIRECTORY / nom_style))
     HTML(string=html, base_url=str(APP_DIRECTORY)).write_pdf(
         target=str(chemin_pdf), stylesheets=[feuille_style]
     )
@@ -116,3 +116,23 @@ def generer_pdf_facture(devis, facture, lignes, chemin_pdf):
         "logo_uri": LOGO_PATH.as_uri(),
     }
     return _generer_pdf("facture.html", contexte, chemin_pdf)
+
+
+def generer_pdf_feuille_presence(devis, lignes, chemin_pdf):
+    seances = []
+    for ligne in lignes:
+        for numero_seance in range(1, ligne["quantite"] + 1):
+            seances.append({
+                "conference": ligne["conference_titre"],
+                "numero": numero_seance,
+                "total": ligne["quantite"],
+            })
+
+    contexte = {
+        "etablissement": devis["etablissement_nom"],
+        "enseignant": f"{devis['enseignant_titre']} {devis['enseignant_prenom']} {devis['enseignant_nom']}",
+        "seances": seances,
+    }
+    return _generer_pdf(
+        "feuille_presence.html", contexte, chemin_pdf, "feuille_presence.css"
+    )
