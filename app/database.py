@@ -38,6 +38,20 @@ def init_db():
         )
         """
     )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS clients (
+            id INTEGER PRIMARY KEY,
+            nom TEXT NOT NULL,
+            contact TEXT,
+            etablissement_id INTEGER NOT NULL,
+            FOREIGN KEY (etablissement_id)
+                REFERENCES etablissements (id)
+                ON UPDATE CASCADE
+                ON DELETE RESTRICT
+        )
+        """
+    )
     db.commit()
 
 

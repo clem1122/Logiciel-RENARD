@@ -52,6 +52,12 @@
                     Clients
                 </a>
 
+                <a href="{{ url_for('etablissements') }}"
+                   class="nav-link {% if request.endpoint == 'etablissements' %}active{% endif %}">
+                    <span class="nav-icon">⌂</span>
+                    Établissements
+                </a>
+
                 <a href="{{ url_for('section', section='prestations') }}"
                    class="nav-link {% if request.view_args and request.view_args.get('section') == 'prestations' %}active{% endif %}">
                     <span class="nav-icon">◇</span>

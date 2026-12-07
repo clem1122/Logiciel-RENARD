@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Établissements - DMUP{% endblock %}
+{% block breadcrumb %}Établissements{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">GESTION</span>
+        <h2>Établissements</h2>
+        <p>Les établissements auxquels les professeurs sont rattachés.</p>
+    </div>
+</div>
+
+<div class="establishments-layout">
+    <section class="form-card">
+        <h3>Ajouter un établissement</h3>
+        <p class="card-description">Tous les champs sont obligatoires.</p>
+
+        {% if error %}
+            <p class="form-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('etablissements') }}">
+            <label for="nom">Nom de l’établissement</label>
+            <input id="nom" name="nom" type="text" required maxlength="200"
+                   value="{{ form_values.nom }}">
+
+            <label for="adresse">Adresse</label>
+            <input id="adresse" name="adresse" type="text" required maxlength="300"
+                   value="{{ form_values.adresse }}">
+
+            <div class="form-row">
+                <div>
+                    <label for="code_postal">Code postal</label>
+                    <input id="code_postal" name="code_postal" type="text" required maxlength="20"
+                           value="{{ form_values.code_postal }}">
+                </div>
+                <div>
+                    <label for="ville">Ville</label>
+                    <input id="ville" name="ville" type="text" required maxlength="120"
+                           value="{{ form_values.ville }}">
+                </div>
+            </div>
+
+            <button class="button-primary" type="submit">Enregistrer</button>
+        </form>
+    </section>
+
+    <section class="list-card">
+        <div class="section-heading">
+            <div>
+                <h3>Établissements enregistrés</h3>
+                <p>{{ etablissements | length }} établissement(s)</p>
+            </div>
+        </div>
+
+        {% if etablissements %}
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Adresse</th>
+                            <th>Code postal</th>
+                            <th>Ville</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for etablissement in etablissements %}
+                            <tr>
+                                <td>{{ etablissement.nom }}</td>
+                                <td>{{ etablissement.adresse }}</td>
+                                <td>{{ etablissement.code_postal }}</td>
+                                <td>{{ etablissement.ville }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h4>Aucun établissement enregistré</h4>
+                <p>Ajoutez le premier établissement avec le formulaire.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
