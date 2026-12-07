@@ -68,7 +68,57 @@ def creer_facture(db, devis):
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    db = get_db()
+    configuration = lire_configuration(db)
+    statuts = {
+        ligne["statut"]: ligne["nombre"]
+        for ligne in db.execute(
+            "SELECT statut, COUNT(*) AS nombre FROM devis GROUP BY statut"
+        ).fetchall()
+    }
+    exercice_code = configuration["exercice_code"]
+    factures_exercice = db.execute(
+        """
+        SELECT COUNT(*) AS nombre, COALESCE(SUM(devis.total_centimes), 0) AS total_centimes
+        FROM factures
+        JOIN devis ON devis.id = factures.devis_id
+        WHERE factures.numero LIKE ?
+        """,
+        (f"F-{exercice_code}-%",),
+    ).fetchone()
+    activite = db.execute(
+        """
+        SELECT documents.* FROM (
+            SELECT devis.id AS id_document, 'devis' AS type_document,
+                   devis.numero, devis.cree_le AS cree_le,
+                   SUBSTR(devis.date_emission, 1, 10) AS date_document,
+                   devis.enseignant_titre, devis.enseignant_prenom,
+                   devis.enseignant_nom, devis.etablissement_nom,
+                   devis.total_centimes
+            FROM devis
+            UNION ALL
+            SELECT factures.id AS id_document, 'facture' AS type_document,
+                   factures.numero, factures.cree_le AS cree_le,
+                   SUBSTR(factures.date_emission, 1, 10) AS date_document,
+                   devis.enseignant_titre, devis.enseignant_prenom,
+                   devis.enseignant_nom, devis.etablissement_nom,
+                   devis.total_centimes
+            FROM factures
+            JOIN devis ON devis.id = factures.devis_id
+        ) AS documents
+        ORDER BY documents.cree_le DESC, documents.id_document DESC
+        LIMIT 8
+        """
+    ).fetchall()
+    return render_template(
+        "index.html",
+        devis_envoyes=statuts.get("Envoyé", 0),
+        devis_acceptes=statuts.get("Accepté", 0),
+        factures_exercice=factures_exercice["nombre"],
+        montant_facture=format_euros(factures_exercice["total_centimes"]),
+        exercice_code=exercice_code,
+        activite=activite,
+    )
 
 
 @app.route("/etablissements", methods=["GET", "POST"])

@@ -1,60 +1,85 @@
-
 {% extends "base.html" %}
 
 {% block title %}Tableau de bord - DMUP{% endblock %}
 {% block breadcrumb %}Tableau de bord{% endblock %}
 
 {% block content %}
-
-<div class="page-heading">
+<div class="page-heading dashboard-heading">
     <div>
-        <span class="eyebrow">VUE D'ENSEMBLE</span>
+        <span class="eyebrow">VUE D’ENSEMBLE</span>
         <h2>Tableau de bord</h2>
-        <p>Bienvenue dans votre espace de gestion.</p>
+        <p>{% if exercice_code %}Suivi de l’exercice {{ exercice_code }}.{% else %}Configurez l’exercice comptable pour suivre les factures.{% endif %}</p>
     </div>
+    <a class="button-primary button-link" href="{{ url_for('nouveau_devis') }}">Créer un devis</a>
 </div>
 
-<section class="stats-grid">
-
-    <article class="stat-card">
+<section class="stats-grid dashboard-stats">
+    <a class="stat-card stat-card-link" href="{{ url_for('liste_devis') }}">
         <span class="stat-label">Devis en attente</span>
-        <strong class="stat-value">—</strong>
-        <span class="stat-description">Devis envoyés</span>
-    </article>
-
-    <article class="stat-card">
+        <strong class="stat-value">{{ devis_envoyes }}</strong>
+        <span class="stat-description">Envoyés, en attente de réponse</span>
+    </a>
+    <a class="stat-card stat-card-link" href="{{ url_for('liste_devis') }}">
         <span class="stat-label">Devis acceptés</span>
-        <strong class="stat-value">—</strong>
+        <strong class="stat-value">{{ devis_acceptes }}</strong>
         <span class="stat-description">En attente de réalisation</span>
-    </article>
-
-    <article class="stat-card">
+    </a>
+    <a class="stat-card stat-card-link" href="{{ url_for('liste_factures') }}">
         <span class="stat-label">Factures émises</span>
-        <strong class="stat-value">—</strong>
-        <span class="stat-description">Sur l'exercice</span>
-    </article>
-
-    <article class="stat-card highlight">
+        <strong class="stat-value">{{ factures_exercice }}</strong>
+        <span class="stat-description">Sur l’exercice {{ exercice_code or 'non configuré' }}</span>
+    </a>
+    <a class="stat-card stat-card-link highlight" href="{{ url_for('liste_factures') }}">
         <span class="stat-label">Montant facturé</span>
-        <strong class="stat-value">— €</strong>
-        <span class="stat-description">Sur l'exercice</span>
-    </article>
-
+        <strong class="stat-value">{{ montant_facture }}</strong>
+        <span class="stat-description">Sur l’exercice {{ exercice_code or 'non configuré' }}</span>
+    </a>
 </section>
 
 <section class="dashboard-section">
-    <div class="section-heading">
+    <div class="section-heading dashboard-section-heading">
         <div>
             <h3>Activité récente</h3>
-            <p>Les derniers documents créés ou modifiés.</p>
+            <p>Les huit derniers devis et factures créés.</p>
+        </div>
+        <div class="dashboard-links">
+            <a href="{{ url_for('liste_devis') }}">Tous les devis</a>
+            <a href="{{ url_for('liste_factures') }}">Toutes les factures</a>
         </div>
     </div>
 
-    <div class="empty-state">
-        <div class="empty-icon">▤</div>
-        <h4>Aucun document pour le moment</h4>
-        <p>Les devis et factures apparaîtront ici.</p>
+    {% if activite %}
+    <div class="table-scroll">
+        <table class="data-table dashboard-table">
+            <thead>
+                <tr><th>Document</th><th>Enseignant</th><th>Établissement</th><th>Date</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+                {% for document in activite %}
+                <tr>
+                    <td>
+                        {% if document.type_document == 'devis' %}
+                        <a class="action-link" href="{{ url_for('detail_devis', devis_id=document.id_document) }}">{{ document.numero }}</a>
+                        <span class="activity-kind">Devis</span>
+                        {% else %}
+                        <a class="action-link" href="{{ url_for('detail_facture', facture_id=document.id_document) }}">{{ document.numero }}</a>
+                        <span class="activity-kind">Facture</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ document.enseignant_titre }} {{ document.enseignant_prenom }} {{ document.enseignant_nom }}</td>
+                    <td>{{ document.etablissement_nom }}</td>
+                    <td>{{ document.date_document | date_fr }}</td>
+                    <td>{{ '%.2f' | format(document.total_centimes / 100) | replace('.', ',') }} €</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
+    {% else %}
+    <div class="empty-state dashboard-empty-state">
+        <h4>Aucun document pour le moment</h4>
+        <p>Les devis et factures créés apparaîtront ici.</p>
+    </div>
+    {% endif %}
 </section>
-
 {% endblock %}
