@@ -485,6 +485,24 @@ a {
     font-weight: 700;
 }
 
+.status-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.status-brouillon { background: #edf0f4; color: #536174; }
+.status-envoye { background: #e8f1fc; color: #245c98; }
+.status-accepte { background: #e7f4ec; color: #267345; }
+.status-refuse { background: #fcebea; color: #a3312a; }
+.status-expire { background: #fff3da; color: #8a5a00; }
+.status-annule { background: #f0edf5; color: #65547e; }
+.status-paye { background: #dff2e7; color: #17653a; }
+
 .document-management {
     margin-bottom: 20px;
 }
@@ -552,6 +570,19 @@ a {
 .data-table td {
     padding: 12px 10px;
     border-bottom: 1px solid var(--border);
+}
+
+.data-table td a {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: #b6c8dd;
+    text-underline-offset: 3px;
+}
+
+.data-table td a:hover {
+    color: var(--sidebar);
+    text-decoration-color: currentColor;
 }
 
 .data-table th {

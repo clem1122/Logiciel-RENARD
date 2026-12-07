@@ -421,7 +421,8 @@ def liste_devis():
     rows = get_db().execute(
         """
         SELECT id, numero, date_emission, date_validite, statut,
-               enseignant_titre, enseignant_prenom, enseignant_nom, total_centimes
+               enseignant_titre, enseignant_prenom, enseignant_nom,
+               etablissement_nom, total_centimes
         FROM devis ORDER BY id DESC
         """
     ).fetchall()
@@ -657,7 +658,8 @@ def liste_factures():
         """
         SELECT factures.id, factures.devis_id, factures.numero, factures.date_emission,
                devis.numero AS devis_numero, devis.enseignant_titre,
-               devis.enseignant_prenom, devis.enseignant_nom, devis.total_centimes
+               devis.enseignant_prenom, devis.enseignant_nom,
+               devis.etablissement_nom, devis.total_centimes
         FROM factures JOIN devis ON devis.id = factures.devis_id
         ORDER BY factures.id DESC
         """

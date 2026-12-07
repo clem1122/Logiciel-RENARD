@@ -17,14 +17,15 @@
     {% if devis %}
         <div class="table-scroll">
             <table class="data-table">
-                <thead><tr><th>Numéro</th><th>Émis le</th><th>Enseignant</th><th>Statut</th><th>Total</th></tr></thead>
+                <thead><tr><th>Numéro</th><th>Émis le</th><th>Enseignant</th><th>Établissement</th><th>Statut</th><th>Total</th></tr></thead>
                 <tbody>
                     {% for document in devis %}
                         <tr>
-                            <td><a href="{{ url_for('detail_devis', devis_id=document.id) }}">{{ document.numero }}</a></td>
+                            <td><a class="action-link" href="{{ url_for('detail_devis', devis_id=document.id) }}">{{ document.numero }}</a></td>
                             <td>{{ document.date_emission }}</td>
                             <td>{{ document.enseignant_titre }} {{ document.enseignant_prenom }} {{ document.enseignant_nom }}</td>
-                            <td>{{ document.statut }}</td>
+                            <td>{{ document.etablissement_nom }}</td>
+                            <td><span class="status-badge status-{{ document.statut | lower | replace('é', 'e') }}">{{ document.statut }}</span></td>
                             <td>{{ '%.2f' | format(document.total_centimes / 100) | replace('.', ',') }} €</td>
                         </tr>
                     {% endfor %}
