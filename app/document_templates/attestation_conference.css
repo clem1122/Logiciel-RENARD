@@ -53,17 +53,22 @@ h1 {
 }
 
 .details {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 7mm 12mm;
+    width: 100%;
     margin-top: 9mm;
+    border-collapse: collapse;
+    table-layout: fixed;
 }
 
-.details div {
-    min-height: 17mm;
-    padding-bottom: 2mm;
+.details td {
+    width: 50%;
+    height: 17mm;
+    padding: 7mm 0 2mm;
     border-bottom: 0.7pt solid #cbd2dc;
+    vertical-align: top;
 }
+
+.details td:first-child { padding-right: 10mm; }
+.details td:last-child { padding-left: 2mm; }
 
 .details span, .answer-field span, .speakers > span, .remarks span,
 .signatures span {
@@ -76,7 +81,7 @@ h1 {
 
 .details strong { display: block; font-size: 11pt; }
 .details .write-line { height: 7mm; }
-.details .teacher { grid-column: 1 / -1; }
+.details td[colspan="2"] { height: 14mm; }
 
 .attendance { margin-top: 12mm; }
 
@@ -103,16 +108,20 @@ h1 {
 }
 
 .signatures {
-    display: grid;
-    grid-template-columns: 0.8fr 1.2fr;
-    gap: 12mm;
+    width: 100%;
     margin-top: 10mm;
+    border-collapse: collapse;
+    table-layout: fixed;
     break-inside: avoid;
 }
 
-.signatures span { min-height: 7mm; }
-.signatures i {
-    display: block;
-    height: 11mm;
-    border-bottom: 0.7pt solid #17243a;
+.signatures td {
+    width: 50%;
+    height: 20mm;
+    padding-top: 2mm;
+    vertical-align: top;
 }
+
+.signatures td:first-child { padding-right: 10mm; }
+.signatures td:last-child { padding-left: 2mm; }
+.signatures span { display: block; }

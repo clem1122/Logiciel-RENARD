@@ -12,18 +12,26 @@
             <p class="document-number">{{ seance.numero_document }}</p>
         </header>
 
-        <section class="details">
-            <div><span>Établissement</span><strong>{{ etablissement }}</strong></div>
-            <div><span>Date</span><strong class="write-line"></strong></div>
-            <div><span>Conférence</span><strong>{{ seance.conference }}</strong></div>
-            <div><span>Durée de la conférence</span><strong>{{ seance.duree }}</strong></div>
-            <div class="teacher"><span>Enseignant</span><strong>{{ enseignant }}</strong></div>
-        </section>
+        <table class="details">
+            <tbody>
+                <tr>
+                    <td><span>Établissement</span><strong>{{ etablissement }}</strong></td>
+                    <td><span>Date</span><strong class="write-line"></strong></td>
+                </tr>
+                <tr>
+                    <td><span>Conférence</span><strong>{{ seance.conference }}</strong></td>
+                    <td><span>Durée de la conférence</span><strong>{{ seance.duree }}</strong></td>
+                </tr>
+                <tr>
+                    <td colspan="2"><span>Enseignant</span><strong>{{ enseignant }}</strong></td>
+                </tr>
+            </tbody>
+        </table>
 
         <section class="attendance">
             <div class="answer-field"><span>Nombre d’élèves présents</span><strong></strong></div>
             <div class="speakers">
-                <span>Conférenciers présents (noms)</span>
+                <span>Conférenciers présents</span>
                 <div class="name-line"></div>
                 <div class="name-line"></div>
                 <div class="name-line"></div>
@@ -31,10 +39,12 @@
             <div class="remarks"><span>Remarques</span></div>
         </section>
 
-        <footer class="signatures">
-            <div><span>Signature de l’enseignant</span><i></i></div>
-            <div><span>Signatures des conférenciers</span><i></i><i></i><i></i></div>
-        </footer>
+        <table class="signatures">
+            <tbody><tr>
+                <td><span>Signature de l’enseignant</span></td>
+                <td><span>Signatures des conférenciers</span></td>
+            </tr></tbody>
+        </table>
     </main>
     {% endfor %}
 </body>
