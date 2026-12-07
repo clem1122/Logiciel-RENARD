@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>{{ document.type }} {{ document.numero }}</title>
+</head>
+<body>
+    <header class="issuer-header">
+        <img class="association-logo" src="{{ logo_uri }}" alt="Logo de l’association">
+        <div class="issuer-details">
+            <h2>{{ association.nom }}</h2>
+            <p>SIRET : {{ association.siret }}</p>
+            <p>{{ association.email }}{% if association.site_web %} · {{ association.site_web }}{% endif %}</p>
+            <p>{{ association.adresse }}</p>
+        </div>
+    </header>
+
+    <section class="document-heading">
+        <div>
+            <h1>{{ document.type }}</h1>
+            <p class="document-number">{{ document.numero }}</p>
+        </div>
+        <div class="document-dates">
+            {% block dates %}{% endblock %}
+        </div>
+    </section>
+
+    <section class="recipient">
+        <p class="recipient-label">À L’ATTENTION DE</p>
+        <p class="recipient-name">{{ destinataire.enseignant }}</p>
+        <p>{{ destinataire.etablissement }}</p>
+        <p>{{ destinataire.adresse }}</p>
+        <p>{{ destinataire.postal }}</p>
+    </section>
+
+    <table class="document-lines">
+        <colgroup>
+            <col class="description-column">
+            <col class="rate-column">
+            <col class="students-column">
+            <col class="quantity-column">
+            <col class="total-column">
+        </colgroup>
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Prix / élève</th>
+                <th>Élèves</th>
+                <th>Quantité</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ligne in lignes %}
+            <tr>
+                <td>{{ ligne.description }}</td>
+                <td>{{ ligne.tarif_unitaire }}</td>
+                <td>{{ ligne.nombre_eleves }}</td>
+                <td>{{ ligne.quantite }}</td>
+                <td>{{ ligne.total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="grand-total"><span>Total TTC</span><strong>{{ total }}</strong></div>
+
+    {% block footer %}{% endblock %}
+</body>
+</html>

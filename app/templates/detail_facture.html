@@ -8,12 +8,11 @@
     <div><span class="eyebrow">FACTURE</span><h2>{{ facture.numero }}</h2><p>Émise le {{ facture.date_emission | date_fr }} · depuis le devis {{ facture.devis_numero }}</p></div>
     <div class="document-actions">
         {% if pdf_disponible %}<a class="button-primary button-link" href="{{ url_for('telecharger_pdf_facture', facture_id=facture.id) }}">Télécharger le PDF</a>{% endif %}
-        <a class="button-secondary button-link" href="{{ url_for('telecharger_source_facture', facture_id=facture.id) }}">Télécharger le fichier LaTeX</a>
     </div>
 </div>
 {% if message_pdf %}<p class="form-hint">{{ message_pdf }}</p>{% endif %}
 <section class="list-card">
-    <div class="section-heading"><div><h3>{{ facture.enseignant_titre }} {{ facture.enseignant_prenom }} {{ facture.enseignant_nom }}</h3><p>{{ facture.etablissement_nom }} · {{ facture.etablissement_adresse }}, {{ facture.etablissement_code_postal }} {{ facture.etablissement_ville }}</p></div></div>
+    <div class="section-heading"><div><h3>{{ devis.enseignant_titre }} {{ devis.enseignant_prenom }} {{ devis.enseignant_nom }}</h3><p>{{ devis.etablissement_nom }} · {{ devis.etablissement_adresse }}, {{ devis.etablissement_code_postal }} {{ devis.etablissement_ville }}</p></div></div>
     <div class="table-scroll">
         <table class="data-table">
             <thead><tr><th>Conférence / durée</th><th>Prix par élève</th><th>Élèves</th><th>Quantité</th><th>Total</th></tr></thead>

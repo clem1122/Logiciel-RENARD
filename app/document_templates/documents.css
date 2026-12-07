@@ -1,0 +1,204 @@
+@page {
+    size: A4;
+    margin: 15mm 16mm 17mm;
+    background: #f7f7f3;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    color: #17243a;
+    font-family: "DejaVu Sans", Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.45;
+}
+
+.issuer-header {
+    display: flex;
+    align-items: center;
+    gap: 5mm;
+    min-height: 25mm;
+    padding-bottom: 5mm;
+    border-bottom: 1.2pt solid #17243a;
+}
+
+.association-logo {
+    width: 22mm;
+    height: 22mm;
+    object-fit: contain;
+}
+
+.issuer-details p,
+.recipient p,
+.payment-footer p {
+    margin: 1mm 0;
+}
+
+.issuer-details h2 {
+    margin: 0 0 1.5mm;
+    font-size: 13pt;
+}
+
+.document-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8mm;
+    margin: 9mm 0 7mm;
+}
+
+.document-heading h1 {
+    margin: 0;
+    color: #17243a;
+    font-size: 36pt;
+    line-height: 1;
+    letter-spacing: 0.5pt;
+}
+
+.document-number {
+    display: inline-block;
+    margin: 3mm 0 0;
+    padding: 2mm 4mm;
+    border-radius: 2mm;
+    background: #17243a;
+    color: #fff;
+    font-size: 11pt;
+    font-weight: 700;
+}
+
+.document-dates {
+    min-width: 42mm;
+    padding: 3mm 4mm;
+    border: 0.7pt solid #cbd2dc;
+    border-radius: 2mm;
+    background: #fff;
+}
+
+.document-dates p {
+    margin: 0 0 2mm;
+}
+
+.document-dates p:last-child {
+    margin-bottom: 0;
+}
+
+.recipient {
+    width: 72mm;
+    margin: 0 0 9mm auto;
+    padding: 4mm;
+    border-left: 2pt solid #c29b55;
+    background: #fff;
+}
+
+.recipient p {
+    margin: 0.5mm 0;
+}
+
+.recipient .recipient-label {
+    margin-bottom: 2mm;
+    color: #788496;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.5pt;
+}
+
+.recipient .recipient-name {
+    font-size: 11pt;
+    font-weight: 700;
+}
+
+.document-lines {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.document-lines thead {
+    display: table-header-group;
+}
+
+.document-lines th {
+    padding: 3mm 2mm;
+    background: #17243a;
+    color: #fff;
+    font-size: 8pt;
+    text-align: center;
+}
+
+.document-lines td {
+    padding: 3mm 2mm;
+    border-bottom: 0.6pt solid #cbd2dc;
+    vertical-align: top;
+}
+
+.document-lines tbody tr:nth-child(even) {
+    background: #eeefeb;
+}
+
+.document-lines tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.document-lines th:first-child,
+.document-lines td:first-child {
+    text-align: left;
+}
+
+.document-lines th:not(:first-child),
+.document-lines td:not(:first-child) {
+    text-align: center;
+}
+
+.description-column { width: 34%; }
+.rate-column { width: 17%; }
+.students-column { width: 13%; }
+.quantity-column { width: 14%; }
+.total-column { width: 22%; }
+
+.grand-total {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6mm;
+    margin: 6mm 0 0 auto;
+    padding: 4mm 0;
+    width: 48%;
+    border-top: 1.2pt solid #17243a;
+    font-size: 13pt;
+    font-weight: 700;
+}
+
+.payment-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10mm;
+    margin-top: 12mm;
+    padding-top: 5mm;
+    border-top: 0.8pt solid #cbd2dc;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.payment-footer > div {
+    flex: 1;
+}
+
+.payment-footer h3 {
+    margin: 0 0 2mm;
+    font-size: 9pt;
+}
+
+.payment-terms {
+    text-align: right;
+}
+
+.thank-you {
+    margin-top: 6mm;
+    color: #788496;
+    font-size: 8pt;
+    text-align: center;
+}

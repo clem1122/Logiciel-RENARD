@@ -3,19 +3,14 @@ from calendar import monthrange
 from datetime import date
 from pathlib import Path
 import shutil
-import subprocess
 
 from flask import Flask, abort, redirect, render_template, request, send_file, url_for
-from jinja2 import Environment, FileSystemLoader
 from app.database import get_db, init_app as init_database
+from app.document_generation import generer_pdf_devis, generer_pdf_facture
 
 app = Flask(__name__)
 init_database(app)
 app.config.setdefault("DOCUMENTS_DIR", str(Path(app.root_path).parent / "data" / "devis"))
-latex_templates = Environment(
-    loader=FileSystemLoader(Path(app.root_path).parent / "latex"),
-    autoescape=False,
-)
 
 TARIFS_CONFERENCE = {60: 800, 90: 1000, 120: 1200}
 STATUTS_DEVIS = ("Brouillon", "Envoyé", "Accepté", "Refusé", "Expiré", "Annulé", "Payé")
@@ -49,69 +44,8 @@ def format_euros(centimes):
     return f"{centimes // 100},{centimes % 100:02d} €"
 
 
-def echapper_latex(valeur):
-    remplacements = {
-        "\\": r"\textbackslash{}", "&": r"\&", "%": r"\%",
-        "$": r"\$", "#": r"\#", "_": r"\_", "{": r"\{",
-        "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
-    }
-    return "".join(remplacements.get(caractere, caractere) for caractere in str(valeur))
-
-
 def lire_configuration(db):
     return db.execute("SELECT * FROM configuration WHERE id = 1").fetchone()
-
-
-def source_devis(devis, lignes, *, facture=False, numero=None):
-    durees = {60: "1 h", 90: "1 h 30", 120: "2 h"}
-    total = format_euros(devis["total_centimes"])
-    lignes_tex = "\n".join(
-        "{} & {} & {} & {} & {} \\\\ \\hline".format(
-            echapper_latex(f"{ligne['conference_titre']} ({durees[ligne['duree_minutes']]})"),
-            echapper_latex(format_euros(ligne["tarif_unitaire_centimes"])),
-            ligne["nombre_eleves"],
-            ligne["quantite"],
-            echapper_latex(format_euros(ligne["total_centimes"])),
-        )
-        for ligne in lignes
-    )
-    variables = {
-        "type_document": "FACTURE" if facture else "DEVIS",
-        "numero": echapper_latex(numero or devis["numero"]),
-        "date_emission": echapper_latex(date.fromisoformat(devis["date_emission"]).strftime("%d/%m/%Y")),
-        "date_validite": (
-            echapper_latex(date.fromisoformat(devis["date_validite"]).strftime("%d/%m/%Y"))
-            if not facture else ""
-        ),
-        "afficher_paiement": not facture,
-        "association_nom": echapper_latex(devis["association_nom"]),
-        "association_siret": echapper_latex(devis["association_siret"]),
-        "association_adresse": echapper_latex(devis["association_adresse"]),
-        "association_email": echapper_latex(devis["association_email"]),
-        "association_site_web": echapper_latex(devis["association_site_web"]),
-        "association_iban": echapper_latex(devis["association_iban"]),
-        "association_bic": echapper_latex(devis["association_bic"]),
-        "conditions_paiement": echapper_latex(devis["association_conditions_paiement"]),
-        "enseignant": echapper_latex(f"{devis['enseignant_titre']} {devis['enseignant_prenom']} {devis['enseignant_nom']}"),
-        "etablissement": echapper_latex(devis["etablissement_nom"]),
-        "adresse": echapper_latex(devis["etablissement_adresse"]),
-        "postal": echapper_latex(f"{devis['etablissement_code_postal']} {devis['etablissement_ville']}"),
-        "total": echapper_latex(total),
-        "lignes": lignes_tex,
-    }
-    return latex_templates.get_template("devis_complet.tex.j2").render(**variables)
-
-
-def generer_source_document(devis, lignes, *, facture=False, numero=None):
-    devis_id = devis["devis_id"] if facture else devis["id"]
-    repertoire = Path(app.config["DOCUMENTS_DIR"]) / str(devis_id)
-    repertoire.mkdir(parents=True, exist_ok=True)
-    contenu = source_devis(devis, lignes, facture=facture, numero=numero)
-    nom = "facture" if facture else "devis"
-    chemin = repertoire / f"{nom}.tex"
-    if not chemin.exists() or chemin.read_text(encoding="utf-8") != contenu:
-        chemin.write_text(contenu, encoding="utf-8")
-    return repertoire, chemin
 
 
 def creer_facture(db, devis):
@@ -130,24 +64,6 @@ def creer_facture(db, devis):
     )
     db.commit()
     return db.execute("SELECT * FROM factures WHERE id = ?", (curseur.lastrowid,)).fetchone()
-
-
-def generer_pdf(repertoire, nom):
-    source_tex = repertoire / f"{nom}.tex"
-    pdf = repertoire / f"{nom}.pdf"
-    message = None
-    compilateur = shutil.which("pdflatex")
-    pdf_a_recompiler = not pdf.exists() or source_tex.stat().st_mtime > pdf.stat().st_mtime
-    if compilateur and pdf_a_recompiler:
-        resultat = subprocess.run(
-            [compilateur, "-interaction=nonstopmode", "-halt-on-error", source_tex.name],
-            cwd=repertoire, capture_output=True, text=True, timeout=120,
-        )
-        if resultat.returncode != 0 or not pdf.exists():
-            message = "La compilation LaTeX a échoué. Vérifiez le modèle et les paquets LaTeX installés."
-    elif not compilateur:
-        message = "Le fichier source est prêt. Installez pdflatex pour produire le PDF automatiquement."
-    return pdf, message
 
 
 @app.route("/")
@@ -467,11 +383,12 @@ def modifier_statut_devis(devis_id):
         lignes = db.execute(
             "SELECT * FROM lignes_devis WHERE devis_id = ? ORDER BY id", (devis_id,)
         ).fetchall()
-        repertoire, _ = generer_source_document(
-            {**dict(devis), "devis_id": devis_id, "date_emission": facture["date_emission"]}, lignes,
-            facture=True, numero=facture["numero"],
-        )
-        generer_pdf(repertoire, "facture")
+        chemin_pdf = Path(app.config["DOCUMENTS_DIR"]) / str(devis_id) / "facture.pdf"
+        devis_facture = {**dict(devis), "date_emission": facture["date_emission"]}
+        try:
+            generer_pdf_facture(devis_facture, facture, lignes, chemin_pdf)
+        except Exception:
+            app.logger.exception("Échec de la génération du PDF de la facture %s", facture["numero"])
     else:
         db.commit()
     return redirect(url_for("detail_devis", devis_id=devis_id))
@@ -641,33 +558,33 @@ def charger_devis(devis_id):
 @app.route("/devis/<int:devis_id>")
 def detail_devis(devis_id):
     devis, lignes = charger_devis(devis_id)
-    repertoire, _ = generer_source_document(devis, lignes)
-    pdf, message_pdf = generer_pdf(repertoire, "devis")
+    pdf = Path(app.config["DOCUMENTS_DIR"]) / str(devis_id) / "devis.pdf"
+    try:
+        generer_pdf_devis(devis, lignes, pdf)
+        pdf_disponible = True
+        message_pdf = None
+    except Exception:
+        app.logger.exception("Échec de la génération du PDF du devis %s", devis["numero"])
+        pdf_disponible = False
+        message_pdf = "La génération du PDF a échoué. Vérifiez les dépendances WeasyPrint et le modèle du document."
     facture = get_db().execute("SELECT * FROM factures WHERE devis_id = ?", (devis_id,)).fetchone()
     return render_template(
         "detail_devis.html", devis=devis, lignes=lignes,
-        total=format_euros(devis["total_centimes"]), pdf_disponible=pdf.exists(),
+        total=format_euros(devis["total_centimes"]), pdf_disponible=pdf_disponible and pdf.exists(),
         message_pdf=message_pdf, facture=facture, statuts=STATUTS_DEVIS,
     )
 
 
 @app.route("/devis/<int:devis_id>/pdf")
 def telecharger_pdf_devis(devis_id):
-    devis, _ = charger_devis(devis_id)
-    chemin = Path(app.config["DOCUMENTS_DIR"]) / str(devis_id) / "devis.pdf"
-    if not chemin.exists():
-        return redirect(url_for("detail_devis", devis_id=devis_id))
-    return send_file(chemin, as_attachment=True, download_name=f"{devis['numero']}.pdf")
-
-
-@app.route("/devis/<int:devis_id>/source")
-def telecharger_source_devis(devis_id):
     devis, lignes = charger_devis(devis_id)
-    _, chemin = generer_source_document(devis, lignes)
-    return send_file(
-        chemin, mimetype="text/x-tex", as_attachment=True,
-        download_name=f"{devis['numero']}.tex",
-    )
+    chemin = Path(app.config["DOCUMENTS_DIR"]) / str(devis_id) / "devis.pdf"
+    try:
+        generer_pdf_devis(devis, lignes, chemin)
+    except Exception:
+        app.logger.exception("Échec de la génération du PDF du devis %s", devis["numero"])
+        abort(503, "La génération du PDF est indisponible.")
+    return send_file(chemin, as_attachment=True, download_name=f"{devis['numero']}.pdf")
 
 
 @app.route("/factures")
@@ -688,47 +605,51 @@ def liste_factures():
 def charger_facture(facture_id):
     facture = get_db().execute(
         """
-        SELECT factures.*, devis.numero AS devis_numero, devis.* FROM factures
+        SELECT factures.*, devis.numero AS devis_numero FROM factures
         JOIN devis ON devis.id = factures.devis_id WHERE factures.id = ?
         """, (facture_id,),
     ).fetchone()
     if facture is None:
         abort(404)
+    devis = get_db().execute(
+        "SELECT * FROM devis WHERE id = ?", (facture["devis_id"],)
+    ).fetchone()
     lignes = get_db().execute(
         "SELECT * FROM lignes_devis WHERE devis_id = ? ORDER BY id",
         (facture["devis_id"],),
     ).fetchall()
-    return facture, lignes
+    return facture, devis, lignes
 
 
 @app.route("/factures/<int:facture_id>")
 def detail_facture(facture_id):
-    facture, lignes = charger_facture(facture_id)
-    repertoire, _ = generer_source_document(
-        facture, lignes, facture=True, numero=facture["numero"]
-    )
-    pdf, message_pdf = generer_pdf(repertoire, "facture")
+    facture, devis, lignes = charger_facture(facture_id)
+    pdf = Path(app.config["DOCUMENTS_DIR"]) / str(facture["devis_id"]) / "facture.pdf"
+    try:
+        generer_pdf_facture(devis, facture, lignes, pdf)
+        pdf_disponible = True
+        message_pdf = None
+    except Exception:
+        app.logger.exception("Échec de la génération du PDF de la facture %s", facture["numero"])
+        pdf_disponible = False
+        message_pdf = "La génération du PDF a échoué. Vérifiez les dépendances WeasyPrint et le modèle du document."
     return render_template(
-        "detail_facture.html", facture=facture, lignes=lignes,
-        total=format_euros(facture["total_centimes"]), pdf_disponible=pdf.exists(),
+        "detail_facture.html", facture=facture, devis=devis, lignes=lignes,
+        total=format_euros(devis["total_centimes"]), pdf_disponible=pdf_disponible and pdf.exists(),
         message_pdf=message_pdf,
     )
 
 
 @app.route("/factures/<int:facture_id>/pdf")
 def telecharger_pdf_facture(facture_id):
-    facture, _ = charger_facture(facture_id)
+    facture, devis, lignes = charger_facture(facture_id)
     chemin = Path(app.config["DOCUMENTS_DIR"]) / str(facture["devis_id"]) / "facture.pdf"
-    if not chemin.exists():
-        return redirect(url_for("detail_facture", facture_id=facture_id))
+    try:
+        generer_pdf_facture(devis, facture, lignes, chemin)
+    except Exception:
+        app.logger.exception("Échec de la génération du PDF de la facture %s", facture["numero"])
+        abort(503, "La génération du PDF est indisponible.")
     return send_file(chemin, as_attachment=True, download_name=f"{facture['numero']}.pdf")
-
-
-@app.route("/factures/<int:facture_id>/source")
-def telecharger_source_facture(facture_id):
-    facture, lignes = charger_facture(facture_id)
-    _, chemin = generer_source_document(facture, lignes, facture=True, numero=facture["numero"])
-    return send_file(chemin, mimetype="text/x-tex", as_attachment=True, download_name=f"{facture['numero']}.tex")
 
 
 if __name__ == "__main__":

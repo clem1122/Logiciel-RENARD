@@ -1,0 +1,22 @@
+{% extends "document_base.html" %}
+
+{% block dates %}
+    <p><strong>Date d’émission</strong><br>{{ document.date_emission }}</p>
+    <p><strong>Valable jusqu’au</strong><br>{{ document.date_validite }}</p>
+{% endblock %}
+
+{% block footer %}
+<footer class="payment-footer">
+    <div>
+        <h3>Règlement</h3>
+        <p>Paiement à l’ordre de {{ association.nom }}</p>
+        <p>IBAN : {{ association.iban }}</p>
+        <p>BIC : {{ association.bic }}</p>
+    </div>
+    <div class="payment-terms">
+        <h3>Conditions de paiement</h3>
+        <p>{{ association.conditions_paiement }}</p>
+    </div>
+</footer>
+<p class="thank-you">Merci de votre confiance</p>
+{% endblock %}
