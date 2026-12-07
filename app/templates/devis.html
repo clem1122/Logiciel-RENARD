@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Devis - DMUP{% endblock %}
+{% block breadcrumb %}Devis{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">DOCUMENTS</span>
+        <h2>Devis</h2>
+        <p>Consultez les devis et créez-en un nouveau.</p>
+    </div>
+    <a class="button-primary button-link" href="{{ url_for('nouveau_devis') }}">Créer un devis</a>
+</div>
+
+<section class="list-card">
+    {% if devis %}
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead><tr><th>Numéro</th><th>Émis le</th><th>Enseignant</th><th>Statut</th><th>Total</th></tr></thead>
+                <tbody>
+                    {% for document in devis %}
+                        <tr>
+                            <td><a href="{{ url_for('detail_devis', devis_id=document.id) }}">{{ document.numero }}</a></td>
+                            <td>{{ document.date_emission }}</td>
+                            <td>{{ document.enseignant_titre }} {{ document.enseignant_prenom }} {{ document.enseignant_nom }}</td>
+                            <td>{{ document.statut }}</td>
+                            <td>{{ '%.2f' | format(document.total_centimes / 100) | replace('.', ',') }} €</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h4>Aucun devis enregistré</h4>
+            <p>Créez un devis pour le retrouver ici.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Configuration - DMUP{% endblock %}
+{% block breadcrumb %}Configuration{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">DOCUMENTS</span>
+        <h2>Configuration des devis</h2>
+        <p>Ces coordonnées seront copiées dans chaque devis créé.</p>
+    </div>
+</div>
+
+<section class="form-card settings-card">
+    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+        <div class="form-row">
+            <div>
+                <label for="nom_association">Nom de l’association</label>
+                <input id="nom_association" name="nom_association" required maxlength="200" value="{{ values.nom_association }}">
+            </div>
+            <div>
+                <label for="siret">SIRET</label>
+                <input id="siret" name="siret" maxlength="30" value="{{ values.siret }}">
+            </div>
+        </div>
+        <label for="adresse_association">Adresse de l’association</label>
+        <input id="adresse_association" name="adresse_association" maxlength="300" value="{{ values.adresse_association }}">
+        <div class="form-row">
+            <div>
+                <label for="email">E-mail</label>
+                <input id="email" name="email" type="email" maxlength="200" value="{{ values.email }}">
+            </div>
+            <div>
+                <label for="site_web">Site web</label>
+                <input id="site_web" name="site_web" maxlength="200" value="{{ values.site_web }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div>
+                <label for="iban">IBAN</label>
+                <input id="iban" name="iban" maxlength="50" value="{{ values.iban }}">
+            </div>
+            <div>
+                <label for="bic">BIC</label>
+                <input id="bic" name="bic" maxlength="20" value="{{ values.bic }}">
+            </div>
+        </div>
+        <label for="conditions_paiement">Conditions de paiement</label>
+        <input id="conditions_paiement" name="conditions_paiement" maxlength="300" value="{{ values.conditions_paiement }}">
+        <label for="exercice_code">Identifiant de l’exercice comptable (4 chiffres)</label>
+        <input id="exercice_code" name="exercice_code" inputmode="numeric" pattern="[0-9]{4}" required maxlength="4" value="{{ values.exercice_code }}" placeholder="2627">
+        <button class="button-primary" type="submit">Enregistrer la configuration</button>
+    </form>
+</section>
+{% endblock %}

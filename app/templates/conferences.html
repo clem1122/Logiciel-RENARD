@@ -8,14 +8,14 @@
     <div>
         <span class="eyebrow">GESTION</span>
         <h2>Conférences</h2>
-        <p>Les conférences proposées par l’association et leur tarif par élève et par heure.</p>
+        <p>Les conférences proposées par l’association. Le tarif par élève dépend de la durée choisie.</p>
     </div>
 </div>
 
 <div class="establishments-layout">
     <section class="form-card">
         <h3>Ajouter une conférence</h3>
-        <p class="card-description">Indiquez son titre et son tarif par élève et par heure.</p>
+        <p class="card-description">Tarifs communs : 8 € pour 1 h, 10 € pour 1 h 30 et 12 € pour 2 h.</p>
 
         {% if error %}
             <p class="form-error" role="alert">{{ error }}</p>
@@ -26,10 +26,6 @@
             <input id="titre" name="titre" type="text" required maxlength="200"
                    value="{{ form_values.titre }}">
 
-            <label for="tarif_horaire">Tarif horaire unitaire (€ / élève / heure)</label>
-            <input id="tarif_horaire" name="tarif_horaire" type="number"
-                   min="0" step="0.01" required inputmode="decimal"
-                   value="{{ form_values.tarif_horaire }}">
 
             <button class="button-primary" type="submit">Enregistrer</button>
         </form>
@@ -49,14 +45,14 @@
                     <thead>
                         <tr>
                             <th>Titre</th>
-                            <th>Tarif horaire</th>
+                            <th>Tarif selon la durée</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for conference in conferences %}
                             <tr>
                                 <td>{{ conference.titre }}</td>
-                                <td>{{ '%.2f' | format(conference.tarif_horaire_centimes / 100) | replace('.', ',') }} € / élève / h</td>
+                                <td>8 € / 1 h · 10 € / 1 h 30 · 12 € / 2 h</td>
                             </tr>
                         {% endfor %}
                     </tbody>

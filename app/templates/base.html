@@ -32,8 +32,8 @@
                     Tableau de bord
                 </a>
 
-                <a href="{{ url_for('section', section='devis') }}"
-                   class="nav-link {% if request.view_args and request.view_args.get('section') == 'devis' %}active{% endif %}">
+                <a href="{{ url_for('liste_devis') }}"
+                   class="nav-link {% if request.endpoint in {'liste_devis', 'nouveau_devis', 'detail_devis'} %}active{% endif %}">
                     <span class="nav-icon">▤</span>
                     Devis
                 </a>
@@ -62,6 +62,11 @@
                    class="nav-link {% if request.endpoint == 'conferences' %}active{% endif %}">
                     <span class="nav-icon">◇</span>
                     Conférences
+                </a>
+                <a href="{{ url_for('configuration') }}"
+                   class="nav-link {% if request.endpoint == 'configuration' %}active{% endif %}">
+                    <span class="nav-icon">&#9881;</span>
+                    Configuration
                 </a>
             </nav>
 

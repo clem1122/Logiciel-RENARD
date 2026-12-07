@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}{{ devis.numero }} - DMUP{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('liste_devis') }}">Devis</a> / {{ devis.numero }}{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">{{ devis.statut | upper }}</span><h2>{{ devis.numero }}</h2><p>Émis le {{ devis.date_emission }} · valable jusqu’au {{ devis.date_validite }}</p></div>
+    <div class="document-actions">
+        {% if pdf_disponible %}<a class="button-primary button-link" href="{{ url_for('telecharger_pdf_devis', devis_id=devis.id) }}">Télécharger le PDF</a>{% endif %}
+        <a class="button-secondary button-link" href="{{ url_for('telecharger_sources_devis', devis_id=devis.id) }}">Télécharger les sources LaTeX</a>
+    </div>
+</div>
+
+{% if message_pdf %}<p class="form-hint">{{ message_pdf }}</p>{% endif %}
+
+<section class="list-card">
+    <div class="section-heading"><div><h3>{{ devis.enseignant_titre }} {{ devis.enseignant_prenom }} {{ devis.enseignant_nom }}</h3><p>{{ devis.etablissement_nom }} · {{ devis.etablissement_adresse }}, {{ devis.etablissement_code_postal }} {{ devis.etablissement_ville }}</p></div></div>
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead><tr><th>Conférence / durée</th><th>Prix par élève</th><th>Élèves</th><th>Quantité</th><th>Total</th></tr></thead>
+            <tbody>
+                {% for ligne in lignes %}
+                    {% set duree = '1 h' if ligne.duree_minutes == 60 else ('1 h 30' if ligne.duree_minutes == 90 else '2 h') %}
+                    <tr>
+                        <td>{{ ligne.conference_titre }} ({{ duree }})</td>
+                        <td>{{ '%.2f' | format(ligne.tarif_unitaire_centimes / 100) | replace('.', ',') }} €</td>
+                        <td>{{ ligne.nombre_eleves }}</td>
+                        <td>{{ ligne.quantite }}</td>
+                        <td>{{ '%.2f' | format(ligne.total_centimes / 100) | replace('.', ',') }} €</td>
+                    </tr>
+                {% endfor %}
+                <tr class="total-row"><td colspan="4">TOTAL TTC</td><td>{{ total }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

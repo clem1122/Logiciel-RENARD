@@ -63,6 +63,78 @@ def init_db():
         )
         """
     )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS configuration (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            nom_association TEXT NOT NULL,
+            siret TEXT NOT NULL DEFAULT '',
+            adresse_association TEXT NOT NULL DEFAULT '',
+            email TEXT NOT NULL DEFAULT '',
+            site_web TEXT NOT NULL DEFAULT '',
+            iban TEXT NOT NULL DEFAULT '',
+            bic TEXT NOT NULL DEFAULT '',
+            conditions_paiement TEXT NOT NULL DEFAULT '',
+            exercice_code TEXT NOT NULL DEFAULT '',
+            prochain_numero_devis INTEGER NOT NULL DEFAULT 1
+                CHECK (prochain_numero_devis > 0)
+        )
+        """
+    )
+    db.execute(
+        """
+        INSERT OR IGNORE INTO configuration (id, nom_association, email, site_web)
+        VALUES (1, 'Dessine-moi un Photon', 'contact@dmup.fr', 'dessinemoiunphoton.fr')
+        """
+    )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS devis (
+            id INTEGER PRIMARY KEY,
+            numero TEXT NOT NULL UNIQUE,
+            date_emission TEXT NOT NULL,
+            date_validite TEXT NOT NULL,
+            statut TEXT NOT NULL DEFAULT 'Brouillon'
+                CHECK (statut IN ('Brouillon', 'Envoyé', 'Accepté', 'Refusé', 'Expiré', 'Annulé')),
+            enseignant_id INTEGER,
+            enseignant_titre TEXT NOT NULL,
+            enseignant_prenom TEXT NOT NULL,
+            enseignant_nom TEXT NOT NULL,
+            etablissement_nom TEXT NOT NULL,
+            etablissement_adresse TEXT NOT NULL,
+            etablissement_code_postal TEXT NOT NULL,
+            etablissement_ville TEXT NOT NULL,
+            association_nom TEXT NOT NULL,
+            association_siret TEXT NOT NULL,
+            association_adresse TEXT NOT NULL,
+            association_email TEXT NOT NULL,
+            association_site_web TEXT NOT NULL,
+            association_iban TEXT NOT NULL,
+            association_bic TEXT NOT NULL,
+            association_conditions_paiement TEXT NOT NULL,
+            total_centimes INTEGER NOT NULL CHECK (total_centimes >= 0),
+            cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (enseignant_id) REFERENCES enseignants (id) ON DELETE SET NULL
+        )
+        """
+    )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS lignes_devis (
+            id INTEGER PRIMARY KEY,
+            devis_id INTEGER NOT NULL,
+            conference_id INTEGER,
+            conference_titre TEXT NOT NULL,
+            duree_minutes INTEGER NOT NULL CHECK (duree_minutes IN (60, 90, 120)),
+            quantite INTEGER NOT NULL CHECK (quantite > 0),
+            nombre_eleves INTEGER NOT NULL CHECK (nombre_eleves > 0),
+            tarif_unitaire_centimes INTEGER NOT NULL CHECK (tarif_unitaire_centimes >= 0),
+            total_centimes INTEGER NOT NULL CHECK (total_centimes >= 0),
+            FOREIGN KEY (devis_id) REFERENCES devis (id) ON DELETE CASCADE,
+            FOREIGN KEY (conference_id) REFERENCES conferences (id) ON DELETE SET NULL
+        )
+        """
+    )
     db.commit()
 
 

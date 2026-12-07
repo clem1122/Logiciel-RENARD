@@ -407,6 +407,90 @@ a {
     line-height: 1.5;
 }
 
+.settings-card {
+    max-width: 900px;
+}
+
+.quote-form {
+    display: grid;
+    gap: 20px;
+}
+
+.quote-lines-card .section-heading {
+    margin-bottom: 20px;
+}
+
+.quote-line {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(100px, 1fr)) minmax(100px, 0.8fr) 32px;
+    gap: 12px;
+    align-items: end;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.quote-line > div > label,
+.line-rate span {
+    display: block;
+    margin: 0 0 7px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.quote-line .line-rate strong {
+    display: block;
+    min-height: 42px;
+    padding: 11px 0;
+}
+
+.remove-line {
+    width: 32px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    color: #a3312a;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.button-secondary {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--white);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.button-secondary:hover {
+    background: var(--background);
+}
+
+.total-hint {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.document-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.total-row {
+    font-weight: 700;
+}
+
+@media (max-width: 1000px) {
+    .quote-line {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .form-error {
     padding: 10px 12px;
     border-radius: 7px;

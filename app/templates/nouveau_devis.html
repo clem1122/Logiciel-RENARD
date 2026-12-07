@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Nouveau devis - DMUP{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('liste_devis') }}">Devis</a> / Nouveau{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">DOCUMENTS</span><h2>Nouveau devis</h2><p>Le tarif par élève dépend de la durée choisie.</p></div>
+</div>
+
+{% if erreur %}<p class="form-error" role="alert">{{ erreur }} {% if 'Configurez' in erreur %}<a href="{{ url_for('configuration') }}">Ouvrir la configuration</a>{% endif %}</p>{% endif %}
+
+{% if not enseignants %}
+    <div class="empty-state"><h4>Aucun enseignant enregistré</h4><p>Ajoutez d’abord un enseignant et son établissement.</p><a class="button-primary button-link" href="{{ url_for('enseignants') }}">Ajouter un enseignant</a></div>
+{% elif not conferences %}
+    <div class="empty-state"><h4>Aucune conférence enregistrée</h4><p>Ajoutez d’abord une conférence au catalogue.</p><a class="button-primary button-link" href="{{ url_for('conferences') }}">Ajouter une conférence</a></div>
+{% else %}
+<form class="quote-form" method="post" action="{{ url_for('nouveau_devis') }}">
+    <section class="form-card">
+        <h3>Destinataire et dates</h3>
+        <div class="form-row">
+            <div>
+                <label for="enseignant_id">Enseignant</label>
+                <select id="enseignant_id" name="enseignant_id" required>
+                    <option value="">Sélectionnez un enseignant</option>
+                    {% for enseignant in enseignants %}
+                        <option value="{{ enseignant.id }}" {% if valeurs.enseignant_id == enseignant.id|string %}selected{% endif %}>{{ enseignant.titre }} {{ enseignant.prenom }} {{ enseignant.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div><label for="date_emission">Date d’émission</label><input id="date_emission" name="date_emission" type="date" required value="{{ valeurs.date_emission }}"></div>
+            <div><label for="date_validite">Valable jusqu’au</label><input id="date_validite" name="date_validite" type="date" required value="{{ valeurs.date_validite }}"></div>
+        </div>
+    </section>
+
+    <section class="form-card quote-lines-card">
+        <div class="section-heading"><div><h3>Conférences</h3><p>Prix par élève et par séance : 8 € (1 h), 10 € (1 h 30), 12 € (2 h).</p></div></div>
+        <div id="quote-lines">
+            <div class="quote-line" data-line>
+                <div><label>Conférence</label><select name="conference_id[]" required><option value="">Choisir</option>{% for conference in conferences %}<option value="{{ conference.id }}">{{ conference.titre }}</option>{% endfor %}</select></div>
+                <div><label>Durée</label><select name="duree_minutes[]" required data-duration><option value="">Choisir</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></div>
+                <div><label>Élèves</label><input name="nombre_eleves[]" type="number" min="1" step="1" required></div>
+                <div><label>Quantité (séances)</label><input name="quantite[]" type="number" min="1" step="1" required></div>
+                <div class="line-rate"><span>Prix unitaire</span><strong data-rate>—</strong></div>
+                <button class="remove-line" type="button" aria-label="Supprimer cette ligne">×</button>
+            </div>
+        </div>
+        <button id="add-line" class="button-secondary" type="button">Ajouter une ligne</button>
+        <p class="total-hint">Le montant est calculé à l’enregistrement : prix unitaire × nombre d’élèves × quantité.</p>
+    </section>
+    <button class="button-primary" type="submit">Créer le devis et générer le document</button>
+</form>
+
+<template id="quote-line-template">
+    <div class="quote-line" data-line>
+        <div><label>Conférence</label><select name="conference_id[]" required><option value="">Choisir</option>{% for conference in conferences %}<option value="{{ conference.id }}">{{ conference.titre }}</option>{% endfor %}</select></div>
+        <div><label>Durée</label><select name="duree_minutes[]" required data-duration><option value="">Choisir</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></div>
+        <div><label>Élèves</label><input name="nombre_eleves[]" type="number" min="1" step="1" required></div>
+        <div><label>Quantité (séances)</label><input name="quantite[]" type="number" min="1" step="1" required></div>
+        <div class="line-rate"><span>Prix unitaire</span><strong data-rate>—</strong></div>
+        <button class="remove-line" type="button" aria-label="Supprimer cette ligne">×</button>
+    </div>
+</template>
+
+<script>
+const tarifs = {"60": "8,00 €", "90": "10,00 €", "120": "12,00 €"};
+const lignes = document.getElementById("quote-lines");
+document.getElementById("add-line").addEventListener("click", () => {
+    lignes.append(document.getElementById("quote-line-template").content.cloneNode(true));
+});
+lignes.addEventListener("click", event => {
+    if (event.target.matches(".remove-line") && lignes.querySelectorAll("[data-line]").length > 1) {
+        event.target.closest("[data-line]").remove();
+    }
+});
+lignes.addEventListener("change", event => {
+    if (event.target.matches("[data-duration]")) {
+        event.target.closest("[data-line]").querySelector("[data-rate]").textContent = tarifs[event.target.value] || "—";
+    }
+});
+</script>
+{% endif %}
+{% endblock %}
