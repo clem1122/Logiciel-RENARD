@@ -40,6 +40,9 @@ instance/
 # LaTeX
 # ==============================
 
+# Données d'exemple locales pouvant contenir des informations personnelles
+latex/variables.tex
+
 *.aux
 *.log
 *.out
