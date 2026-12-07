@@ -21,6 +21,24 @@ TARIFS_CONFERENCE = {60: 800, 90: 1000, 120: 1200}
 STATUTS_DEVIS = ("Brouillon", "Envoyé", "Accepté", "Refusé", "Expiré", "Annulé", "Payé")
 
 
+@app.template_filter("date_fr")
+def date_fr(valeur):
+    if not valeur:
+        return ""
+    try:
+        return date.fromisoformat(valeur).strftime("%d/%m/%Y")
+    except ValueError:
+        return valeur
+
+
+def lire_date_fr(valeur):
+    morceaux = valeur.split("/")
+    if len(morceaux) != 3 or any(len(morceau) != taille for morceau, taille in zip(morceaux, (2, 2, 4))):
+        raise ValueError("La date doit respecter le format JJ/MM/AAAA.")
+    jour, mois, annee = (int(morceau) for morceau in morceaux)
+    return date(annee, mois, jour)
+
+
 def ajouter_un_mois(jour):
     prochain_mois = jour.month % 12 + 1
     annee = jour.year + (jour.month == 12)
@@ -510,8 +528,8 @@ def nouveau_devis():
         ))
         lignes = []
         try:
-            date_emission = date.fromisoformat(valeurs["date_emission"])
-            date_validite = date.fromisoformat(valeurs["date_validite"])
+            date_emission = lire_date_fr(valeurs["date_emission"])
+            date_validite = lire_date_fr(valeurs["date_validite"])
             if date_validite < date_emission:
                 raise ValueError
         except ValueError:
@@ -573,7 +591,7 @@ def nouveau_devis():
                 "association_adresse, association_email, association_site_web, association_iban, "
                 "association_bic, association_conditions_paiement, total_centimes"
             )
-            valeurs_sql = (numero, valeurs["date_emission"], valeurs["date_validite"], enseignant_id,
+            valeurs_sql = (numero, date_emission.isoformat(), date_validite.isoformat(), enseignant_id,
                 enseignant["titre"], enseignant["prenom"], enseignant["nom"], enseignant["etablissement_nom"],
                 enseignant["adresse"], enseignant["code_postal"], enseignant["ville"],
                 configuration["nom_association"], configuration["siret"], configuration["adresse_association"],

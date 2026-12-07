@@ -16,7 +16,7 @@
                 {% for facture in factures %}
                 <tr>
                     <td><a class="action-link" href="{{ url_for('detail_facture', facture_id=facture.id) }}">{{ facture.numero }}</a></td>
-                    <td>{{ facture.date_emission }}</td>
+                    <td>{{ facture.date_emission | date_fr }}</td>
                     <td><a href="{{ url_for('detail_devis', devis_id=facture.devis_id) }}">{{ facture.devis_numero }}</a></td>
                     <td>{{ facture.enseignant_titre }} {{ facture.enseignant_prenom }} {{ facture.enseignant_nom }}</td>
                     <td>{{ facture.etablissement_nom }}</td>

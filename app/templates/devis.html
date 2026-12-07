@@ -22,7 +22,7 @@
                     {% for document in devis %}
                         <tr>
                             <td><a class="action-link" href="{{ url_for('detail_devis', devis_id=document.id) }}">{{ document.numero }}</a></td>
-                            <td>{{ document.date_emission }}</td>
+                            <td>{{ document.date_emission | date_fr }}</td>
                             <td>{{ document.enseignant_titre }} {{ document.enseignant_prenom }} {{ document.enseignant_nom }}</td>
                             <td>{{ document.etablissement_nom }}</td>
                             <td><span class="status-badge status-{{ document.statut | lower | replace('é', 'e') }}">{{ document.statut }}</span></td>

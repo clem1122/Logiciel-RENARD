@@ -28,8 +28,8 @@
                     {% endfor %}
                 </select>
             </div>
-            <div><label for="date_emission">Date d’émission</label><input id="date_emission" name="date_emission" type="date" required value="{{ valeurs.date_emission }}"></div>
-            <div><label for="date_validite">Valable jusqu’au</label><input id="date_validite" name="date_validite" type="date" required value="{{ valeurs.date_validite }}"></div>
+            <div><label for="date_emission">Date d’émission</label><input id="date_emission" name="date_emission" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required value="{{ valeurs.date_emission | date_fr }}"></div>
+            <div><label for="date_validite">Valable jusqu’au</label><input id="date_validite" name="date_validite" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required value="{{ valeurs.date_validite | date_fr }}"></div>
         </div>
     </section>
 

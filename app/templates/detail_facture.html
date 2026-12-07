@@ -5,7 +5,7 @@
 
 {% block content %}
 <div class="page-heading">
-    <div><span class="eyebrow">FACTURE</span><h2>{{ facture.numero }}</h2><p>Émise le {{ facture.date_emission }} · depuis le devis {{ facture.devis_numero }}</p></div>
+    <div><span class="eyebrow">FACTURE</span><h2>{{ facture.numero }}</h2><p>Émise le {{ facture.date_emission | date_fr }} · depuis le devis {{ facture.devis_numero }}</p></div>
     <div class="document-actions">
         {% if pdf_disponible %}<a class="button-primary button-link" href="{{ url_for('telecharger_pdf_facture', facture_id=facture.id) }}">Télécharger le PDF</a>{% endif %}
         <a class="button-secondary button-link" href="{{ url_for('telecharger_source_facture', facture_id=facture.id) }}">Télécharger le fichier LaTeX</a>
