@@ -89,7 +89,7 @@
                         {% for enseignant in enseignants %}
                             <tr>
                                 <td>{{ enseignant.titre }} {{ enseignant.prenom }} {{ enseignant.nom }}</td>
-                                <td>{{ enseignant.email or "—" }}</td>
+                                <td>{% if enseignant.email %}<a class="action-link" href="mailto:{{ enseignant.email }}">{{ enseignant.email }}</a>{% else %}—{% endif %}</td>
                                 <td>{{ enseignant.telephone or "—" }}</td>
                                 <td>{{ enseignant.etablissement }}</td>
                                 <td>{{ enseignant.ville }}</td>
