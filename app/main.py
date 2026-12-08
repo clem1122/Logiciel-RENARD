@@ -3,6 +3,7 @@ from calendar import monthrange
 from datetime import date
 from io import BytesIO
 from pathlib import Path
+import re
 import shutil
 
 from flask import Flask, abort, redirect, render_template, request, send_file, url_for
@@ -53,6 +54,26 @@ def lire_date_fr(valeur):
         raise ValueError("La date doit respecter le format JJ/MM/AAAA.")
     jour, mois, annee = (int(morceau) for morceau in morceaux)
     return date(annee, mois, jour)
+
+
+def normaliser_telephone_fr(valeur):
+    compact = re.sub(r"[\s().-]", "", valeur)
+    if not compact:
+        return None
+
+    if compact.startswith("0033"):
+        compact = "+33" + compact[4:]
+    if compact.startswith("+33"):
+        national = compact[3:]
+        if not re.fullmatch(r"[1-9][0-9]{8}", national):
+            raise ValueError("Numéro de téléphone invalide")
+        return f"+33 {national[0]} " + " ".join(
+            national[index:index + 2] for index in range(1, 9, 2)
+        )
+
+    if re.fullmatch(r"0[1-9][0-9]{8}", compact):
+        return " ".join(compact[index:index + 2] for index in range(0, 10, 2))
+    raise ValueError("Numéro de téléphone invalide")
 
 
 def ajouter_un_mois(jour):
@@ -318,12 +339,21 @@ def gerer_enseignant(enseignant_id=None):
         except ValueError:
             pass
 
+        try:
+            telephone_normalise = normaliser_telephone_fr(form_values["telephone"])
+            telephone_invalide = False
+        except ValueError:
+            telephone_normalise = None
+            telephone_invalide = True
+
         if form_values["titre"] not in {"M.", "Mme"}:
             error = "Choisissez un titre valide."
         elif not form_values["prenom"] or not form_values["nom"]:
             error = "Le prénom et le nom sont obligatoires."
         elif establishment is None:
             error = "Choisissez un établissement enregistré."
+        elif telephone_invalide:
+            error = "Saisissez un numero francais valide : 10 chiffres ou +33 suivi de 9 chiffres."
         elif existant:
             db.execute(
                 """
@@ -332,7 +362,7 @@ def gerer_enseignant(enseignant_id=None):
                 WHERE id = ?
                 """,
                 (form_values["titre"], form_values["prenom"], form_values["nom"],
-                 form_values["email"] or None, form_values["telephone"] or None,
+                 form_values["email"] or None, telephone_normalise,
                  establishment_id, enseignant_id),
             )
             db.commit()
@@ -344,7 +374,7 @@ def gerer_enseignant(enseignant_id=None):
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
                 (form_values["titre"], form_values["prenom"], form_values["nom"],
-                 form_values["email"] or None, form_values["telephone"] or None, establishment_id),
+                 form_values["email"] or None, telephone_normalise, establishment_id),
             )
             db.commit()
             return redirect(url_for("enseignants"))
