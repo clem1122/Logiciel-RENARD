@@ -56,19 +56,7 @@ def creer_facture(db, devis):
     facture = db.execute("SELECT * FROM factures WHERE devis_id = ?", (devis["id"],)).fetchone()
     if facture:
         return facture
-    code_exercice = devis["numero"].split("-")[1]
-    prefixe_numero = f"F-{code_exercice}-"
-    numeros_existants = db.execute(
-        "SELECT numero FROM factures WHERE numero LIKE ?",
-        (f"{prefixe_numero}%",),
-    ).fetchall()
-    sequence = 1
-    for ligne_numero in numeros_existants:
-        numero_existant = ligne_numero["numero"]
-        suffixe = numero_existant[len(prefixe_numero):]
-        if numero_existant.startswith(prefixe_numero) and suffixe.isdigit():
-            sequence = max(sequence, int(suffixe) + 1)
-    numero = f"F-{code_exercice}-{sequence:03d}"
+    numero = f"F{devis['numero'][1:]}"
     curseur = db.execute(
         "INSERT INTO factures (numero, date_emission, devis_id) VALUES (?, ?, ?)",
         (numero, date.today().isoformat(), devis["id"]),

@@ -204,6 +204,24 @@ def init_db():
         )
         """
     )
+    factures_a_renumeroter = db.execute(
+        """
+        SELECT factures.id, devis.numero AS devis_numero
+        FROM factures
+        JOIN devis ON devis.id = factures.devis_id
+        WHERE factures.numero != 'F' || SUBSTR(devis.numero, 2)
+        """
+    ).fetchall()
+    for facture in factures_a_renumeroter:
+        db.execute(
+            "UPDATE factures SET numero = ? WHERE id = ?",
+            (f"__renumerotation_facture_{facture['id']}__", facture["id"]),
+        )
+    for facture in factures_a_renumeroter:
+        db.execute(
+            "UPDATE factures SET numero = ? WHERE id = ?",
+            (f"F{facture['devis_numero'][1:]}", facture["id"]),
+        )
     db.commit()
 
 
