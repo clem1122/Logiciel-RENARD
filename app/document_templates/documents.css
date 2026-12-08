@@ -1,7 +1,12 @@
 @page {
     size: A4;
-    margin: 15mm 16mm 17mm;
+    margin: 15mm 16mm 55mm;
     background: #f7f7f3;
+
+    @bottom-center {
+        content: element(document_footer);
+        vertical-align: bottom;
+    }
 }
 
 * {
@@ -176,7 +181,7 @@ body {
     display: flex;
     justify-content: space-between;
     gap: 10mm;
-    margin-top: 28mm;
+    margin: 0;
     padding-top: 5mm;
     border-top: 0.8pt solid #cbd2dc;
     break-inside: avoid;
@@ -197,7 +202,7 @@ body {
 }
 
 .thank-you {
-    margin: 8mm 0 0;
+    margin: 5mm 0 0;
     padding: 4mm 3mm;
     border-left: 2pt solid #c29b55;
     background: #f0eee7;
@@ -205,4 +210,9 @@ body {
     font-size: 11pt;
     font-weight: 700;
     text-align: center;
+}
+
+.document-footer {
+    position: running(document_footer);
+    width: 100%;
 }

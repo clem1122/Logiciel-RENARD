@@ -65,7 +65,9 @@
 
     <div class="grand-total"><span>Total TTC</span><strong>{{ total }}</strong></div>
 
-    {% block footer %}{% endblock %}
-    <p class="thank-you">Merci de votre confiance</p>
+    <div class="document-footer">
+        {% block footer %}{% endblock %}
+        <p class="thank-you">Merci de votre confiance</p>
+    </div>
 </body>
 </html>
