@@ -543,6 +543,11 @@ a {
     justify-content: flex-end;
 }
 
+.document-actions form,
+.document-actions .button-danger {
+    margin: 0;
+}
+
 .total-row {
     font-weight: 700;
 }

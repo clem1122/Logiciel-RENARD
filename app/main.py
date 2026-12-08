@@ -57,10 +57,17 @@ def creer_facture(db, devis):
     if facture:
         return facture
     code_exercice = devis["numero"].split("-")[1]
-    sequence = db.execute(
-        "SELECT COUNT(*) + 1 FROM factures WHERE numero LIKE ?",
-        (f"F-{code_exercice}-%",),
-    ).fetchone()[0]
+    prefixe_numero = f"F-{code_exercice}-"
+    numeros_existants = db.execute(
+        "SELECT numero FROM factures WHERE numero LIKE ?",
+        (f"{prefixe_numero}%",),
+    ).fetchall()
+    sequence = 1
+    for ligne_numero in numeros_existants:
+        numero_existant = ligne_numero["numero"]
+        suffixe = numero_existant[len(prefixe_numero):]
+        if numero_existant.startswith(prefixe_numero) and suffixe.isdigit():
+            sequence = max(sequence, int(suffixe) + 1)
     numero = f"F-{code_exercice}-{sequence:03d}"
     curseur = db.execute(
         "INSERT INTO factures (numero, date_emission, devis_id) VALUES (?, ?, ?)",
@@ -718,6 +725,25 @@ def detail_facture(facture_id):
         total=format_euros(devis["total_centimes"]), pdf_disponible=pdf_disponible and pdf.exists(),
         message_pdf=message_pdf,
     )
+
+
+@app.route("/factures/<int:facture_id>/supprimer", methods=["POST"])
+def supprimer_facture(facture_id):
+    db = get_db()
+    facture = db.execute(
+        "SELECT id, devis_id FROM factures WHERE id = ?", (facture_id,)
+    ).fetchone()
+    if facture is None:
+        abort(404)
+
+    db.execute("DELETE FROM factures WHERE id = ?", (facture_id,))
+    db.commit()
+    chemin_pdf = Path(app.config["DOCUMENTS_DIR"]) / str(facture["devis_id"]) / "facture.pdf"
+    try:
+        chemin_pdf.unlink(missing_ok=True)
+    except OSError:
+        app.logger.warning("Impossible de supprimer le PDF de la facture %s", facture_id)
+    return redirect(url_for("detail_devis", devis_id=facture["devis_id"]))
 
 
 @app.route("/factures/<int:facture_id>/pdf")
