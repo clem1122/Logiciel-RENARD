@@ -538,14 +538,25 @@ a {
 
 .document-actions {
     display: flex;
+    align-items: center;
     gap: 10px;
     flex-wrap: wrap;
     justify-content: flex-end;
 }
 
 .document-actions form,
+.document-actions .button-primary,
+.document-actions .button-secondary,
 .document-actions .button-danger {
     margin: 0;
+}
+
+.document-actions > a,
+.document-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
 }
 
 .total-row {
@@ -568,7 +579,7 @@ a {
 .status-refuse { background: #fcebea; color: #a3312a; }
 .status-expire { background: #fff3da; color: #8a5a00; }
 .status-annule { background: #f0edf5; color: #65547e; }
-.status-paye { background: #dff2e7; color: #17653a; }
+.status-paye { background: #d9f1f0; color: #116b68; }
 
 .document-management {
     margin-bottom: 20px;
@@ -576,7 +587,7 @@ a {
 
 .status-form {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     gap: 12px;
     margin: 14px 0;
 }
@@ -594,6 +605,11 @@ a {
     background: var(--white);
     color: var(--text);
     font: inherit;
+}
+
+.status-form .button-secondary {
+    margin-top: 0;
+    min-height: 40px;
 }
 
 .button-danger {

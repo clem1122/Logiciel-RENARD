@@ -9,6 +9,11 @@
     <div class="document-actions">
         <a class="button-primary button-link" href="{{ url_for('telecharger_pdf_devis', devis_id=devis.id) }}">Télécharger le PDF</a>
         <a class="button-secondary button-link" href="{{ url_for('telecharger_attestation_conference', devis_id=devis.id) }}">Télécharger l’attestation de conférence</a>
+        {% if not facture %}
+        <form method="post" action="{{ url_for('supprimer_devis', devis_id=devis.id) }}" onsubmit="return confirm('Supprimer définitivement ce devis ?');">
+            <button class="button-danger" type="submit">Supprimer le devis</button>
+        </form>
+        {% endif %}
     </div>
 </div>
 
@@ -23,9 +28,6 @@
                 {% for statut in statuts %}<option value="{{ statut }}" {% if statut == devis.statut %}selected{% endif %}>{{ statut }}</option>{% endfor %}
             </select>
             <button class="button-secondary" type="submit">Enregistrer</button>
-        </form>
-        <form method="post" action="{{ url_for('supprimer_devis', devis_id=devis.id) }}" onsubmit="return confirm('Supprimer définitivement ce devis ?');">
-            <button class="button-danger" type="submit">Supprimer le devis</button>
         </form>
     {% endif %}
 </section>

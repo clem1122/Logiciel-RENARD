@@ -30,6 +30,20 @@ def date_fr(valeur):
         return valeur
 
 
+@app.before_request
+def expirer_devis_hors_delai():
+    db = get_db()
+    resultat = db.execute(
+        """
+        UPDATE devis SET statut = 'Expiré'
+        WHERE statut IN ('Brouillon', 'Envoyé') AND date_validite < ?
+        """,
+        (date.today().isoformat(),),
+    )
+    if resultat.rowcount:
+        db.commit()
+
+
 def lire_date_fr(valeur):
     morceaux = valeur.split("/")
     if len(morceaux) != 3 or any(len(morceau) != taille for morceau, taille in zip(morceaux, (2, 2, 4))):
