@@ -477,6 +477,7 @@ a {
     border-radius: 7px;
     background: var(--white);
     color: var(--primary);
+    cursor: pointer;
 }
 
 .date-picker-button svg {
@@ -490,15 +491,15 @@ a {
 }
 
 .date-picker-native {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    width: 100% !important;
-    height: 100%;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px !important;
+    height: 1px;
     min-height: 0 !important;
     padding: 0 !important;
     opacity: 0;
-    cursor: pointer;
+    pointer-events: none;
 }
 
 .date-picker-control:focus-within .date-picker-button {
