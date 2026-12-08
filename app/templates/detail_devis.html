@@ -32,6 +32,30 @@
     {% endif %}
 </section>
 
+{% if devis.statut in ['Accepté', 'Payé'] %}
+<section class="list-card signed-quote-card">
+    <div class="section-heading">
+        <div><h3>Devis signé</h3><p>Joignez le devis signé au format PDF ou PNG (15 Mo maximum).</p></div>
+    </div>
+    {% if piece_jointe %}
+    <p>Pièce jointe actuelle : <a class="action-link" href="{{ url_for('telecharger_piece_jointe_devis', devis_id=devis.id) }}">{{ piece_jointe.nom_fichier }}</a></p>
+    {% endif %}
+    {% set erreur_piece = request.args.get('piece_jointe_erreur') %}
+    {% if erreur_piece == 'absente' %}
+    <p class="form-error">Choisissez un fichier à téléverser.</p>
+    {% elif erreur_piece == 'taille' %}
+    <p class="form-error">Le fichier dépasse la limite de 15 Mo.</p>
+    {% elif erreur_piece == 'format' %}
+    <p class="form-error">Le fichier doit être un PDF ou une image PNG valide.</p>
+    {% endif %}
+    <form class="attachment-form" method="post" enctype="multipart/form-data" action="{{ url_for('televerser_piece_jointe_devis', devis_id=devis.id) }}">
+        <label for="piece_jointe">{% if piece_jointe %}Remplacer la pièce jointe{% else %}Téléverser le devis signé{% endif %}</label>
+        <input id="piece_jointe" name="piece_jointe" type="file" accept=".pdf,.png,application/pdf,image/png" required>
+        <button class="button-primary" type="submit">Enregistrer la pièce jointe</button>
+    </form>
+</section>
+{% endif %}
+
 {% if message_pdf %}<p class="form-hint">{{ message_pdf }}</p>{% endif %}
 
 <section class="list-card">

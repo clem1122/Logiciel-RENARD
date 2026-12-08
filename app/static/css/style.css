@@ -613,6 +613,21 @@ a {
     min-height: 40px;
 }
 
+.attachment-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.attachment-form label {
+    font-weight: 600;
+}
+
+.attachment-form .button-primary {
+    margin-top: 0;
+}
+
 .button-danger {
     margin-top: 12px;
     padding: 10px 14px;

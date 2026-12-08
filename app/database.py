@@ -204,6 +204,19 @@ def init_db():
         )
         """
     )
+    db.execute(
+        """
+        CREATE TABLE IF NOT EXISTS pieces_jointes_devis (
+            id INTEGER PRIMARY KEY,
+            devis_id INTEGER NOT NULL UNIQUE,
+            nom_fichier TEXT NOT NULL,
+            type_mime TEXT NOT NULL CHECK (type_mime IN ('application/pdf', 'image/png')),
+            contenu BLOB NOT NULL,
+            ajoute_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (devis_id) REFERENCES devis (id) ON DELETE CASCADE
+        )
+        """
+    )
     factures_a_renumeroter = db.execute(
         """
         SELECT factures.id, devis.numero AS devis_numero

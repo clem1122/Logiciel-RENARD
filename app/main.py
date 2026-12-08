@@ -1,10 +1,12 @@
 
 from calendar import monthrange
 from datetime import date
+from io import BytesIO
 from pathlib import Path
 import shutil
 
 from flask import Flask, abort, redirect, render_template, request, send_file, url_for
+from werkzeug.utils import secure_filename
 from app.database import get_db, init_app as init_database
 from app.document_generation import (
     generer_pdf_devis,
@@ -15,6 +17,8 @@ from app.document_generation import (
 app = Flask(__name__)
 init_database(app)
 app.config.setdefault("DOCUMENTS_DIR", str(Path(app.root_path).parent / "data" / "devis"))
+TAILLE_MAX_PIECE_JOINTE = 15 * 1024 * 1024
+app.config.setdefault("MAX_CONTENT_LENGTH", TAILLE_MAX_PIECE_JOINTE + 1024 * 1024)
 
 TARIFS_CONFERENCE = {60: 800, 90: 1000, 120: 1200}
 STATUTS_DEVIS = ("Brouillon", "Envoyé", "Accepté", "Refusé", "Expiré", "Annulé", "Payé")
@@ -40,8 +44,7 @@ def expirer_devis_hors_delai():
         """,
         (date.today().isoformat(),),
     )
-    if resultat.rowcount:
-        db.commit()
+    db.commit()
 
 
 def lire_date_fr(valeur):
@@ -638,10 +641,79 @@ def detail_devis(devis_id):
         pdf_disponible = False
         message_pdf = "La génération du PDF a échoué. Vérifiez les dépendances WeasyPrint et le modèle du document."
     facture = get_db().execute("SELECT * FROM factures WHERE devis_id = ?", (devis_id,)).fetchone()
+    piece_jointe = get_db().execute(
+        "SELECT nom_fichier FROM pieces_jointes_devis WHERE devis_id = ?",
+        (devis_id,),
+    ).fetchone()
     return render_template(
         "detail_devis.html", devis=devis, lignes=lignes,
         total=format_euros(devis["total_centimes"]), pdf_disponible=pdf_disponible and pdf.exists(),
         message_pdf=message_pdf, facture=facture, statuts=STATUTS_DEVIS,
+        piece_jointe=piece_jointe,
+    )
+
+
+@app.route("/devis/<int:devis_id>/piece-jointe", methods=["POST"])
+def televerser_piece_jointe_devis(devis_id):
+    db = get_db()
+    devis = db.execute(
+        "SELECT id, statut FROM devis WHERE id = ?", (devis_id,)
+    ).fetchone()
+    if devis is None:
+        abort(404)
+    if devis["statut"] not in ("Accepté", "Payé"):
+        abort(409, "La pièce jointe est disponible uniquement pour un devis accepté ou payé.")
+
+    fichier = request.files.get("piece_jointe")
+    if fichier is None or not fichier.filename:
+        return redirect(url_for("detail_devis", devis_id=devis_id, piece_jointe_erreur="absente"))
+
+    nom_fichier = secure_filename(fichier.filename)
+    extension = Path(nom_fichier).suffix.lower()
+    contenu = fichier.stream.read(TAILLE_MAX_PIECE_JOINTE + 1)
+    if len(contenu) > TAILLE_MAX_PIECE_JOINTE:
+        return redirect(url_for("detail_devis", devis_id=devis_id, piece_jointe_erreur="taille"))
+
+    if extension == ".pdf" and contenu.startswith(b"%PDF-"):
+        type_mime = "application/pdf"
+    elif extension == ".png" and contenu.startswith(b"\x89PNG\r\n\x1a\n"):
+        type_mime = "image/png"
+    else:
+        return redirect(url_for("detail_devis", devis_id=devis_id, piece_jointe_erreur="format"))
+
+    db.execute("BEGIN IMMEDIATE")
+    db.execute(
+        """
+        INSERT INTO pieces_jointes_devis (devis_id, nom_fichier, type_mime, contenu)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(devis_id) DO UPDATE SET
+            nom_fichier = excluded.nom_fichier,
+            type_mime = excluded.type_mime,
+            contenu = excluded.contenu,
+            ajoute_le = CURRENT_TIMESTAMP
+        """,
+        (devis_id, nom_fichier, type_mime, contenu),
+    )
+    db.commit()
+    return redirect(url_for("detail_devis", devis_id=devis_id))
+
+
+@app.route("/devis/<int:devis_id>/piece-jointe/telecharger")
+def telecharger_piece_jointe_devis(devis_id):
+    piece_jointe = get_db().execute(
+        """
+        SELECT nom_fichier, type_mime, contenu
+        FROM pieces_jointes_devis WHERE devis_id = ?
+        """,
+        (devis_id,),
+    ).fetchone()
+    if piece_jointe is None:
+        abort(404)
+    return send_file(
+        BytesIO(piece_jointe["contenu"]),
+        mimetype=piece_jointe["type_mime"],
+        as_attachment=True,
+        download_name=piece_jointe["nom_fichier"],
     )
 
 
