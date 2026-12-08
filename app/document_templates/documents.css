@@ -176,7 +176,7 @@ body {
     display: flex;
     justify-content: space-between;
     gap: 10mm;
-    margin-top: 12mm;
+    margin-top: 28mm;
     padding-top: 5mm;
     border-top: 0.8pt solid #cbd2dc;
     break-inside: avoid;
@@ -197,8 +197,12 @@ body {
 }
 
 .thank-you {
-    margin-top: 6mm;
-    color: #788496;
-    font-size: 8pt;
+    margin: 8mm 0 0;
+    padding: 4mm 3mm;
+    border-left: 2pt solid #c29b55;
+    background: #f0eee7;
+    color: #17243a;
+    font-size: 11pt;
+    font-weight: 700;
     text-align: center;
 }
