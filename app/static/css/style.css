@@ -593,6 +593,7 @@ a {
 }
 
 .status-form label {
+    align-self: center;
     font-size: 13px;
     font-weight: 600;
 }
