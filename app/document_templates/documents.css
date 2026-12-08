@@ -214,5 +214,6 @@ body {
 
 .document-footer {
     position: running(document_footer);
-    width: 100%;
+    width: 178mm;
+    margin-bottom: 8mm;
 }
