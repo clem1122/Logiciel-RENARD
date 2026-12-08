@@ -148,15 +148,16 @@ a {
 }
 
 .nav-icon {
-    width: 20px;
+    width: 24px;
+    min-width: 24px;
     text-align: center;
-    font-size: 18px;
+    font-size: 20px;
 }
 
 .nav-icon svg {
     display: block;
-    width: 18px;
-    height: 18px;
+    width: 21px;
+    height: 21px;
     margin: 0 auto;
     fill: none;
     stroke: currentColor;
