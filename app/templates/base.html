@@ -61,7 +61,12 @@
 
                 <a href="{{ url_for('conferences') }}"
                    class="nav-link {% if request.endpoint == 'conferences' %}active{% endif %}">
-                    <span class="nav-icon">◇</span>
+                    <span class="nav-icon">
+                        <svg viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M7 3h6M8 3v5.5l-2.7 6.1A2.4 2.4 0 0 0 7.5 18h5a2.4 2.4 0 0 0 2.2-3.4L12 8.5V3" />
+                            <path d="M6.3 14h7.4" />
+                        </svg>
+                    </span>
                     Conférences
                 </a>
                 <a href="{{ url_for('configuration') }}"
