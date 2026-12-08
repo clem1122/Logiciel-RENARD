@@ -28,8 +28,26 @@
                     {% endfor %}
                 </select>
             </div>
-            <div><label for="date_emission">Date d’émission</label><input id="date_emission" name="date_emission" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required value="{{ valeurs.date_emission | date_fr }}"></div>
-            <div><label for="date_validite">Valable jusqu’au</label><input id="date_validite" name="date_validite" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required value="{{ valeurs.date_validite | date_fr }}"></div>
+            <div>
+                <label for="date_emission">Date d’émission</label>
+                <div class="date-input-group">
+                    <input id="date_emission" name="date_emission" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required value="{{ valeurs.date_emission | date_fr }}">
+                    <span class="date-picker-control">
+                        <span class="date-picker-button" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="13" rx="2"/><path d="M6.5 2.5v4M13.5 2.5v4M3 8h14"/></svg></span>
+                        <input class="date-picker-native" type="date" aria-label="Choisir la date d’émission" data-date-text="date_emission">
+                    </span>
+                </div>
+            </div>
+            <div>
+                <label for="date_validite">Valable jusqu’au</label>
+                <div class="date-input-group">
+                    <input id="date_validite" name="date_validite" type="text" inputmode="numeric" placeholder="JJ/MM/AAAA" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" required value="{{ valeurs.date_validite | date_fr }}">
+                    <span class="date-picker-control">
+                        <span class="date-picker-button" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="13" rx="2"/><path d="M6.5 2.5v4M13.5 2.5v4M3 8h14"/></svg></span>
+                        <input class="date-picker-native" type="date" aria-label="Choisir la date de validité" data-date-text="date_validite">
+                    </span>
+                </div>
+            </div>
         </div>
     </section>
 
@@ -63,6 +81,32 @@
 </template>
 
 <script>
+function convertirDateTexteEnISO(valeur) {
+    const resultat = valeur.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (!resultat) return "";
+    const [, jour, mois, annee] = resultat;
+    const date = new Date(Date.UTC(Number(annee), Number(mois) - 1, Number(jour)));
+    if (date.getUTCFullYear() !== Number(annee) || date.getUTCMonth() !== Number(mois) - 1 || date.getUTCDate() !== Number(jour)) return "";
+    return `${annee}-${mois}-${jour}`;
+}
+
+document.querySelectorAll(".date-picker-native").forEach(calendrier => {
+    const champTexte = document.getElementById(calendrier.dataset.dateText);
+    champTexte.addEventListener("input", () => {
+        calendrier.value = convertirDateTexteEnISO(champTexte.value);
+    });
+    calendrier.addEventListener("pointerdown", () => {
+        calendrier.value = convertirDateTexteEnISO(champTexte.value);
+    });
+    calendrier.addEventListener("change", () => {
+        if (calendrier.value) {
+            const [annee, mois, jour] = calendrier.value.split("-");
+            champTexte.value = `${jour}/${mois}/${annee}`;
+            champTexte.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+    });
+});
+
 const tarifs = {"60": "8,00 €", "90": "10,00 €", "120": "12,00 €"};
 const lignes = document.getElementById("quote-lines");
 document.getElementById("add-line").addEventListener("click", () => {
