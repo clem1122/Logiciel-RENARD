@@ -74,7 +74,7 @@
         <div><label>Conférence</label><select name="conference_id[]" required><option value="">Choisir</option>{% for conference in conferences %}<option value="{{ conference.id }}">{{ conference.titre }}</option>{% endfor %}</select></div>
         <div><label>Durée</label><select name="duree_minutes[]" required data-duration><option value="">Choisir</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></div>
         <div><label>Élèves</label><input name="nombre_eleves[]" type="number" min="1" step="1" value="20" required></div>
-        <div><label>Quantité (séances)</label><input name="quantite[]" type="number" min="1" step="1" required></div>
+        <div><label>Quantité (séances)</label><input name="quantite[]" type="number" min="1" step="1" value="1" required></div>
         <div class="line-rate"><span>Prix unitaire</span><strong data-rate>—</strong></div>
         <button class="remove-line" type="button" aria-label="Supprimer cette ligne">×</button>
     </div>
