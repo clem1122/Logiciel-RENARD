@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}Nouveau devis - DMUP{% endblock %}
-{% block breadcrumb %}<a href="{{ url_for('liste_devis') }}">Devis</a> / Nouveau{% endblock %}
+{% block title %}{% if mode == 'modifier' %}Modifier {{ numero_devis }}{% else %}Nouveau devis{% endif %} - DMUP{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('liste_devis') }}">Devis</a> / {% if mode == 'modifier' %}Modifier {{ numero_devis }}{% else %}Nouveau{% endif %}{% endblock %}
 
 {% block content %}
 <div class="page-heading">
-    <div><span class="eyebrow">DOCUMENTS</span><h2>Nouveau devis</h2><p>Le tarif par élève dépend de la durée choisie.</p></div>
+    <div><span class="eyebrow">DOCUMENTS</span><h2>{% if mode == 'modifier' %}Modifier le devis{% else %}Nouveau devis{% endif %}</h2><p>Le tarif par élève dépend de la durée choisie.</p></div>
 </div>
 
 {% if erreur %}<p class="form-error" role="alert">{{ erreur }} {% if 'Configurez' in erreur %}<a href="{{ url_for('configuration') }}">Ouvrir la configuration</a>{% endif %}</p>{% endif %}
@@ -15,7 +15,7 @@
 {% elif not conferences %}
     <div class="empty-state"><h4>Aucune conférence enregistrée</h4><p>Ajoutez d’abord une conférence au catalogue.</p><a class="button-primary button-link" href="{{ url_for('conferences') }}">Ajouter une conférence</a></div>
 {% else %}
-<form class="quote-form" method="post" action="{{ url_for('nouveau_devis') }}">
+<form class="quote-form" method="post" action="{{ form_action }}">
     <section class="form-card">
         <h3>Destinataire et dates</h3>
         <div class="form-row">
@@ -66,7 +66,7 @@
         <button id="add-line" class="button-secondary" type="button">Ajouter une ligne</button>
         <p class="total-hint">Le montant est calculé à l’enregistrement : prix unitaire × nombre d’élèves × quantité.</p>
     </section>
-    <button class="button-primary" type="submit">Créer le devis et générer le document</button>
+    <button class="button-primary" type="submit">{% if mode == 'modifier' %}Enregistrer les modifications{% else %}Créer le devis et générer le document{% endif %}</button>
 </form>
 
 <template id="quote-line-template">
@@ -119,6 +119,20 @@ document.querySelectorAll(".date-picker-native").forEach(calendrier => {
 
 const tarifs = {"60": "8,00 €", "90": "10,00 €", "120": "12,00 €"};
 const lignes = document.getElementById("quote-lines");
+const lignesInitiales = {{ lignes_initiales | tojson }};
+if (lignesInitiales.length) {
+    lignes.replaceChildren();
+    for (const valeur of lignesInitiales) {
+        const ligne = document.getElementById("quote-line-template").content.cloneNode(true);
+        const element = ligne.querySelector("[data-line]");
+        element.querySelector('[name="conference_id[]"]').value = valeur.conference_id;
+        element.querySelector('[name="duree_minutes[]"]').value = valeur.duree_minutes;
+        element.querySelector('[name="quantite[]"]').value = valeur.quantite;
+        element.querySelector('[name="nombre_eleves[]"]').value = valeur.nombre_eleves;
+        element.querySelector("[data-rate]").textContent = tarifs[valeur.duree_minutes] || "—";
+        lignes.append(ligne);
+    }
+}
 document.getElementById("add-line").addEventListener("click", () => {
     lignes.append(document.getElementById("quote-line-template").content.cloneNode(true));
 });

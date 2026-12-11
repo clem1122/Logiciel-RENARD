@@ -9,6 +9,9 @@
     <div class="document-actions">
         <a class="button-primary button-link" href="{{ url_for('telecharger_pdf_devis', devis_id=devis.id) }}">Télécharger le PDF</a>
         <a class="button-secondary button-link" href="{{ url_for('telecharger_attestation_conference', devis_id=devis.id) }}">Télécharger l’attestation de conférence</a>
+        {% if devis.statut == 'Brouillon' %}
+        <a class="button-secondary button-link" href="{{ url_for('nouveau_devis', devis_id=devis.id) }}">Modifier le devis</a>
+        {% endif %}
         {% if not facture %}
         <form method="post" action="{{ url_for('supprimer_devis', devis_id=devis.id) }}" onsubmit="return confirm('Supprimer définitivement ce devis ?');">
             <button class="button-danger" type="submit">Supprimer le devis</button>

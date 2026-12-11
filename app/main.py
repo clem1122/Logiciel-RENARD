@@ -504,15 +504,39 @@ def supprimer_devis(devis_id):
 
 
 @app.route("/devis/nouveau", methods=["GET", "POST"])
-def nouveau_devis():
+@app.route("/devis/<int:devis_id>/modifier", methods=["GET", "POST"])
+def nouveau_devis(devis_id=None):
     db = get_db()
     configuration = lire_configuration(db)
+    devis_existant = None
+    lignes_initiales = [{"conference_id": "", "duree_minutes": "", "nombre_eleves": "20", "quantite": "1"}]
+    if devis_id is not None:
+        devis_existant = db.execute("SELECT * FROM devis WHERE id = ?", (devis_id,)).fetchone()
+        if devis_existant is None:
+            abort(404)
+        if devis_existant["statut"] != "Brouillon":
+            abort(409, "Seuls les devis au statut Brouillon peuvent être modifiés.")
+        lignes_initiales = [
+            {"conference_id": str(ligne["conference_id"] or ""),
+             "duree_minutes": str(ligne["duree_minutes"]),
+             "nombre_eleves": str(ligne["nombre_eleves"]),
+             "quantite": str(ligne["quantite"])}
+            for ligne in db.execute(
+                "SELECT * FROM lignes_devis WHERE devis_id = ? ORDER BY id", (devis_id,)
+            ).fetchall()
+        ]
     aujourd_hui = date.today()
     valeurs = {
         "date_emission": aujourd_hui.isoformat(),
         "date_validite": ajouter_un_mois(aujourd_hui).isoformat(),
         "enseignant_id": "",
     }
+    if devis_existant:
+        valeurs.update({
+            "date_emission": devis_existant["date_emission"],
+            "date_validite": devis_existant["date_validite"],
+            "enseignant_id": str(devis_existant["enseignant_id"] or ""),
+        })
     erreur = None
 
     if request.method == "POST":
@@ -539,6 +563,10 @@ def nouveau_devis():
             request.form.getlist("quantite[]"),
             request.form.getlist("nombre_eleves[]"),
         ))
+        lignes_initiales = [
+            {"conference_id": c, "duree_minutes": d, "quantite": q, "nombre_eleves": e}
+            for c, d, q, e in lignes_form
+        ] or [{"conference_id": "", "duree_minutes": "", "nombre_eleves": "20", "quantite": "1"}]
         lignes = []
         try:
             date_emission = lire_date_fr(valeurs["date_emission"])
@@ -591,18 +619,21 @@ def nouveau_devis():
 
         if erreur is None:
             db.execute("BEGIN IMMEDIATE")
-            prefixe_numero = f"D-{configuration['exercice_code']}-"
-            numeros_existants = db.execute(
-                "SELECT numero FROM devis WHERE numero LIKE ?",
-                (f"{prefixe_numero}%",),
-            ).fetchall()
-            sequence = 1
-            for ligne_numero in numeros_existants:
-                numero_existant = ligne_numero["numero"]
-                suffixe = numero_existant[len(prefixe_numero):]
-                if numero_existant.startswith(prefixe_numero) and suffixe.isdigit():
-                    sequence = max(sequence, int(suffixe) + 1)
-            numero = f"D-{configuration['exercice_code']}-{sequence:03d}"
+            if devis_existant:
+                numero = devis_existant["numero"]
+            else:
+                prefixe_numero = f"D-{configuration['exercice_code']}-"
+                numeros_existants = db.execute(
+                    "SELECT numero FROM devis WHERE numero LIKE ?",
+                    (f"{prefixe_numero}%",),
+                ).fetchall()
+                sequence = 1
+                for ligne_numero in numeros_existants:
+                    numero_existant = ligne_numero["numero"]
+                    suffixe = numero_existant[len(prefixe_numero):]
+                    if numero_existant.startswith(prefixe_numero) and suffixe.isdigit():
+                        sequence = max(sequence, int(suffixe) + 1)
+                numero = f"D-{configuration['exercice_code']}-{sequence:03d}"
             total_centimes = sum(ligne["total_centimes"] for ligne in lignes)
             colonnes = (
                 "numero, date_emission, date_validite, enseignant_id, enseignant_titre, "
@@ -618,10 +649,22 @@ def nouveau_devis():
                 configuration["email"], configuration["site_web"], configuration["iban"], configuration["bic"],
                 configuration["conditions_paiement"], total_centimes)
             placeholders = ", ".join("?" for _ in valeurs_sql)
-            curseur = db.execute(
-                f"INSERT INTO devis ({colonnes}) VALUES ({placeholders})", valeurs_sql
-            )
-            devis_id = curseur.lastrowid
+            if devis_existant:
+                colonnes_modifiees = colonnes.split(", ")[1:]
+                curseur_update = db.execute(
+                    f"UPDATE devis SET {', '.join(colonne + ' = ?' for colonne in colonnes_modifiees)} "
+                    "WHERE id = ? AND statut = 'Brouillon'",
+                    (*valeurs_sql[1:], devis_id),
+                )
+                if curseur_update.rowcount != 1:
+                    db.rollback()
+                    abort(409, "Seuls les devis au statut Brouillon peuvent être modifiés.")
+                db.execute("DELETE FROM lignes_devis WHERE devis_id = ?", (devis_id,))
+            else:
+                curseur = db.execute(
+                    f"INSERT INTO devis ({colonnes}) VALUES ({placeholders})", valeurs_sql
+                )
+                devis_id = curseur.lastrowid
             db.executemany(
                 """
                 INSERT INTO lignes_devis (
@@ -643,7 +686,11 @@ def nouveau_devis():
     return render_template(
         "nouveau_devis.html", valeurs=valeurs, erreur=erreur,
         enseignants=enseignants, conferences=conferences,
-        tarifs=TARIFS_CONFERENCE,
+        tarifs=TARIFS_CONFERENCE, lignes_initiales=lignes_initiales,
+        mode="modifier" if devis_existant else "ajouter",
+        form_action=(url_for("nouveau_devis", devis_id=devis_id)
+                     if devis_existant else url_for("nouveau_devis")),
+        numero_devis=devis_existant["numero"] if devis_existant else None,
     )
 
 
